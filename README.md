@@ -1,28 +1,36 @@
-<p align="center">
+<p>
   <a href="https://currentphase.app/">
     <picture>
-      <source media="(max-width: 600px)" srcset="./docs/readme/hero-mobile.png">
-      <img src="./docs/readme/hero.png" width="880" alt="Current Phase Community Edition · Post straight to your social accounts. Connect ChatGPT, Claude or Codex via MCP.">
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/wordmark-dark.png">
+      <img src="./docs/readme/wordmark-light.png" width="310" alt="Current Phase Community Edition">
     </picture>
   </a>
 </p>
 
-<p align="center">
-  <a href="#quickstart"><img src="./docs/readme/self-host.png" width="156" alt="Self-host setup"></a>
-  &nbsp;
-  <a href="./mcp-server/README.md"><img src="./docs/readme/mcp-docs.png" width="156" alt="MCP docs"></a>
+Draft, preview and schedule posts from your chat with a self-hosted MCP server.
+
+<p>
+  <img src="./docs/readme/chatgpt.png" width="22" height="22" alt="ChatGPT" title="ChatGPT"> ChatGPT · <img src="./docs/readme/claude.png" width="22" height="22" alt="Claude" title="Claude"> Claude · <img src="./docs/readme/codex.png" width="22" height="22" alt="Codex" title="Codex"> Codex
 </p>
 
-<p align="center">
-  Draft, preview, schedule and publish to <a href="./social-connectors/README.md">12 platforms</a> from your chat
+<p>
+  <img src="./docs/readme/bluesky.png" width="24" height="24" alt="Bluesky" title="Bluesky">
+  <img src="./docs/readme/mastodon.png" width="24" height="24" alt="Mastodon" title="Mastodon">
+  <img src="./docs/readme/tumblr.png" width="24" height="24" alt="Tumblr" title="Tumblr">
+  <img src="./docs/readme/x.png" width="24" height="24" alt="X" title="X">
+  <img src="./docs/readme/discord.png" width="24" height="24" alt="Discord" title="Discord">
+  <img src="./docs/readme/slack.png" width="24" height="24" alt="Slack" title="Slack">
+  <img src="./docs/readme/telegram.png" width="24" height="24" alt="Telegram" title="Telegram">
+  <img src="./docs/readme/devdotto.png" width="24" height="24" alt="Dev.to" title="Dev.to">
+  <img src="./docs/readme/ghost.png" width="24" height="24" alt="Ghost" title="Ghost">
+  <img src="./docs/readme/hashnode.png" width="24" height="24" alt="Hashnode" title="Hashnode">
+  <img src="./docs/readme/medium.png" width="24" height="24" alt="Medium" title="Medium">
+  <img src="./docs/readme/wordpress.png" width="24" height="24" alt="WordPress.com" title="WordPress.com">
 </p>
 
-<p align="center">
-  <a href="https://currentphase.app/">Current Phase Cloud</a> ·
-  <a href="https://currentphase.app/pricing">Pricing</a> ·
-  <a href="#current-phase-cloud-vs-community-edition">Compare editions</a> ·
-  <a href="https://github.com/currentphase/current-test/actions/workflows/check.yml">Checks</a>
-</p>
+**[Quickstart](#quickstart)** · **[MCP docs](./mcp-server/README.md)** · [12 platforms](./social-connectors/README.md)
+
+[Cloud](https://currentphase.app/) · [Pricing](https://currentphase.app/pricing) · [Compare editions](#current-phase-cloud-vs-community-edition) · [Checks](https://github.com/currentphase/current-test/actions/workflows/check.yml)
 
 ## See what you can do
 
