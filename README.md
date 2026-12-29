@@ -77,14 +77,6 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 
 See the [12 supported platforms and their credential requirements](./social-connectors/README.md#use-the-public-api). Medium requires an existing legacy token. The media library supports importing and previewing images. The current publishing engine sends text posts and Markdown articles.
 
-## Tech stack
-
-- TypeScript and Node.js 24
-- SQLite for posts, local accounts and delivery records
-- Model Context Protocol over stdio or Streamable HTTP
-- MCP Apps widgets in HTML, CSS and JavaScript
-- A local publication worker for scheduled delivery
-
 ## Quickstart
 
 For self-hosting, you’ll need Git and Node.js 24 or later. [Compare editions](#current-phase-cloud-vs-community-edition)
@@ -132,6 +124,14 @@ Use an MCP client with widget support and [connect your accounts](./mcp-server/R
 4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo shows one result at a time for three accounts. It uses simulated provider responses. Your report shows the results recorded by your local worker.
 
 </details>
+
+## Tech stack
+
+- TypeScript and Node.js 24
+- SQLite for posts, local accounts and delivery records
+- Model Context Protocol over stdio or Streamable HTTP
+- MCP Apps widgets in HTML, CSS and JavaScript
+- A local publication worker for scheduled delivery
 
 ## Current Phase Cloud vs Community Edition
 
