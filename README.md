@@ -36,33 +36,44 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 
 ## See what you can do
 
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
-    <img src="./docs/readme/composer.webp" width="880" alt="Turn this product update into posts for X, Bluesky and Telegram">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
-    <img src="./docs/readme/calendar.webp" width="880" alt="Show me what's scheduled across all my accounts this week">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
-    <img src="./docs/readme/quality.webp" width="880" alt="Check my posts for publishing issues before they go live">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
-    <img src="./docs/readme/delivery.webp" width="880" alt="Show me which posts were published successfully">
-  </picture>
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="./docs/readme/composer.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
+          <img src="./docs/readme/composer.webp" width="432" alt="Turn this product update into posts for X, Bluesky and Telegram">
+        </picture>
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="./docs/readme/calendar.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
+          <img src="./docs/readme/calendar.webp" width="432" alt="Show me what's scheduled across all my accounts this week">
+        </picture>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="./docs/readme/quality.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
+          <img src="./docs/readme/quality.webp" width="432" alt="Check my posts for publishing issues before they go live">
+        </picture>
+      </a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="./docs/readme/delivery.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
+          <img src="./docs/readme/delivery.webp" width="432" alt="Show me which posts were published successfully">
+        </picture>
+      </a>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>Try these examples in Community Edition</summary>
