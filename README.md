@@ -75,11 +75,21 @@ If Current Phase is useful to you, [give the repo a star on GitHub ★](https://
 
 ### Want to put your social media on autopilot?
 
-Plan weeks of content, manage multiple brands and automate publishing directly from your chat
+Plan weeks of content and adapt posts for each platform directly from your chat
+
+> Turn my latest product update into a week of content. Adapt it for each platform, check everything and schedule it for my approval
+
+<img src="./docs/readme/cloud-week.png" width="660" alt="Current Phase Cloud calendar showing seven drafts for the week, including X, Bluesky and Telegram, with an Approve week button">
+
+Example week in the Cloud calendar. Seven drafts for X, Bluesky and Telegram are ready to review with **Approve week**
+
+**Available in Current Phase Cloud**
 
 **Schedule your posts. Close your laptop. We'll handle the rest**
 
-**[Try Cloud free for 3 days ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
+[12 integrations are ready to connect](https://currentphase.app/pricing#pricing-faq-title). With managed connections, you can sign in without setting up a developer app. Some platforms ask for a provider credential instead. Availability depends on your account type and platform permissions.
+
+**[Try free for 3 days ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
 
 [Free trial](https://currentphase.app/pricing) for eligible users · Connect one social account to start · No card required
 
