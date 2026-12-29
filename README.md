@@ -7,6 +7,8 @@
   </a>
 </p>
 
+[![Checks](https://github.com/currentphase/current-test/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/currentphase/current-test/actions/workflows/check.yml)
+[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-blue)](./package.json)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 
 ## Manage your social media directly from ChatGPT, Claude & Codex.
@@ -86,6 +88,8 @@ Use Current Phase Cloud with managed connections, hosted publishing and advanced
 - Search saved drafts in the [Post Library](./post-library/) and browse imported images in the [Media Library](./media-library/)
 
 See the [12 supported platforms and their credential requirements](./social-connectors/README.md#use-the-public-api). Medium requires an existing legacy token. The media library supports importing and previewing images. The current publishing engine sends text posts and Markdown articles.
+
+[Suggest a new integration →](https://github.com/currentphase/current-test/issues/new?template=new-integration.md)
 
 ## Quickstart
 
@@ -207,6 +211,8 @@ Yes. You can sign up for [Current Phase Cloud](https://currentphase.app/auth/reg
 ## Development
 
 Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
+
+If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test).
 
 ## License
 
