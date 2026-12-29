@@ -11,6 +11,8 @@
 [![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-blue)](./package.json)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 
+If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test).
+
 ## Manage your social media directly from ChatGPT, Claude & Codex.
 
 Write a post in chat, see how it’ll look on each platform and choose when to publish. Send it now or schedule it for later. Current Phase works with 12 platforms.
@@ -211,8 +213,6 @@ Yes. You can sign up for [Current Phase Cloud](https://currentphase.app/auth/reg
 ## Development
 
 Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
-
-If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test).
 
 ## License
 
