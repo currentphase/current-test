@@ -73,7 +73,7 @@ Use Current Phase Cloud with managed connections, hosted publishing and advanced
 
 **Schedule your posts. Close your laptop. We'll handle the rest.**
 
-**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-how-you-run-current-phase)
+**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
 
 ## Features
 
@@ -133,18 +133,30 @@ To schedule or publish, run `npm run worker` in a separate terminal.
 - MCP Apps widgets in HTML, CSS and JavaScript
 - A local publication worker for scheduled delivery
 
-## Choose how you run Current Phase
+## Choose your edition
 
-| | Community Edition | Current Phase Cloud |
+| Feature | Community Edition | Current Phase Cloud |
 | --- | --- | --- |
-| Hosting | Your infrastructure | Fully managed |
+| Hosting | Self-hosted | Fully managed |
 | Setup | Manual installation | Sign in and connect |
-| Account connections | Your credentials | Managed where available |
-| Drafts & previews | ✓ | ✓ |
-| Scheduled publishing | Requires a running worker | Hosted publishing |
-| Bulk operations | — | ✓ |
-| Brand management | — | ✓ |
-| Advanced automation | — | ✓ |
+| Social integrations | ✓ | ✓ |
+| Interactive MCP widgets | ✓ | ✓ |
+| Post composer & previews | ✓ | ✓ |
+| Publishing calendar | ✓ | ✓ |
+| Scheduled publishing | Local worker | Fully managed |
+| Post & media libraries | Basic | Advanced |
+| Quality checks | Technical | Advanced |
+| Delivery reports | Basic | Monitoring & recovery |
+| Bulk scheduling & editing | — | ✓ |
+| Brand voice & intelligence | — | ✓ |
+| Multi-brand management | — | ✓ |
+| Smart content planning | — | ✓ |
+| Content repurposing | — | ✓ |
+| Semantic search | — | ✓ |
+| Version history | — | ✓ |
+| Advanced analytics | — | ✓ |
+| Automation & autopilot | — | ✓ |
+| Team collaboration | — | ✓ |
 | | **[Self-host →](#quickstart)** | **[Try Cloud ↗](https://currentphase.app/auth/register)** |
 
 **[View full feature comparison →](./docs/feature-comparison.md)**

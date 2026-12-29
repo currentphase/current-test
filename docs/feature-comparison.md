@@ -1,6 +1,6 @@
 # Current Phase Cloud and Community Edition
 
-[Back to the README](../README.md#choose-how-you-run-current-phase) · [Cloud pricing](https://currentphase.app/pricing)
+[Back to the README](../README.md#choose-your-edition) · [Cloud pricing](https://currentphase.app/pricing)
 
 Both editions let you draft, preview, schedule and publish from an MCP client. With Community Edition, keep the worker running for scheduled posts. In Cloud, publishing runs on hosted infrastructure after you close your laptop.
 
