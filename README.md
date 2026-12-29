@@ -2,7 +2,7 @@
   <a href="https://currentphase.app/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/wordmark-dark.png">
-      <img src="./docs/readme/wordmark-light.png" width="377" alt="Current Phase Community Edition">
+      <img src="./docs/readme/wordmark-light.png" width="357" alt="Current Phase Community Edition">
     </picture>
   </a>
 </p>
