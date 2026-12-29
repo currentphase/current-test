@@ -7,7 +7,11 @@
   </a>
 </p>
 
-Draft, preview and schedule posts from your chat with a self-hosted MCP server.
+## Manage your social media directly from ChatGPT, Claude & Codex.
+
+Create, preview, schedule and publish content across 12 platforms without leaving your chat.
+
+Self-hosted. Your infrastructure. Your data.
 
 <p>
   <img src="./docs/readme/chatgpt.png" width="22" height="22" alt="ChatGPT" title="ChatGPT"> ChatGPT · <img src="./docs/readme/claude.png" width="22" height="22" alt="Claude" title="Claude"> Claude · <img src="./docs/readme/codex.png" width="22" height="22" alt="Codex" title="Codex"> Codex
@@ -28,9 +32,7 @@ Draft, preview and schedule posts from your chat with a self-hosted MCP server.
   <img src="./docs/readme/wordpress.png" width="24" height="24" alt="WordPress.com" title="WordPress.com">
 </p>
 
-**[Quickstart](#quickstart)** · **[MCP docs](./mcp-server/README.md)** · [12 platforms](./social-connectors/README.md)
-
-[Cloud](https://currentphase.app/) · [Pricing](https://currentphase.app/pricing) · [Compare editions](#current-phase-cloud-vs-community-edition) · [Checks](https://github.com/currentphase/current-test/actions/workflows/check.yml)
+**[Quickstart](#quickstart)**　**[Try Cloud ↗](https://currentphase.app/auth/register)**　**[Documentation](./mcp-server/README.md)**
 
 ## See what you can do
 
@@ -73,7 +75,7 @@ Draft, preview and schedule posts from your chat with a self-hosted MCP server.
 - Validate destination availability, text limits, article titles and scheduling with [Quality Check](./quality-check/)
 - Search saved drafts in the [Post Library](./post-library/) and browse imported images in the [Media Library](./media-library/)
 
-See the [platform credential requirements](./social-connectors/README.md#use-the-public-api). Medium requires an existing legacy token. The media library supports importing and previewing images. The current publishing engine sends text posts and Markdown articles.
+See the [12 supported platforms and their credential requirements](./social-connectors/README.md#use-the-public-api). Medium requires an existing legacy token. The media library supports importing and previewing images. The current publishing engine sends text posts and Markdown articles.
 
 ## Tech stack
 
@@ -85,7 +87,9 @@ See the [platform credential requirements](./social-connectors/README.md#use-the
 
 ## Quickstart
 
-Requires Git and Node.js 24 or later. Run these commands in a terminal.
+For self-hosting, you’ll need Git and Node.js 24 or later. [Compare editions](#current-phase-cloud-vs-community-edition)
+
+Run these commands in a terminal.
 
 ```sh
 git clone https://github.com/currentphase/current-test.git
@@ -158,7 +162,7 @@ Community Edition stores drafts and delivery data in SQLite, encrypts stored pla
 
 ## Development
 
-Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium.
+Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
 
 ## License
 
