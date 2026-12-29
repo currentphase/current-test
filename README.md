@@ -157,6 +157,7 @@ Your post appears as **Scheduled** in the Publishing Calendar. The worker sends 
 
 | Feature | Community Edition | Current Phase Cloud |
 | --- | --- | --- |
+| Price | Free | [From $16.30/month](https://currentphase.app/pricing#cloud-plan) |
 | Hosting | Self-hosted | Fully managed |
 | Setup | Manual installation | Sign in and connect |
 | Social integrations | ✓ | ✓ |
