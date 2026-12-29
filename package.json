@@ -1,0 +1,11 @@
+{
+  "name": "current-phase-community",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "client": "node scripts/client.mjs",
+    "connect": "node scripts/connect.mjs",
+    "worker": "node mcp-server/dist/worker.js"
+  }
+}

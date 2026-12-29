@@ -4,27 +4,9 @@ A self-hosted MCP server for drafting, scheduling and publishing text posts and 
 
 ## Run locally
 
-Run the commands below from the `mcp-server` directory. The server build compiles the sibling packages first.
+Start with the [repository Quickstart](../README.md#quickstart). From the repository root, `npm run setup` installs the locked dependencies and builds the MCP server and its widgets. Run `npm run connect` to connect Bluesky.
 
-```sh
-npm --prefix ../social-connectors ci
-npm --prefix ../account-manager ci
-npm --prefix ../native-preview ci
-npm --prefix ../multi-platform-preview ci
-npm --prefix ../quality-check ci
-npm --prefix ../post-composer ci
-npm --prefix ../publishing-calendar ci
-npm --prefix ../post-library ci
-npm --prefix ../media-library ci
-npm --prefix ../delivery-report ci
-npm --prefix ../publishing-engine ci
-npm --prefix ../self-hosted-backend ci
-npm ci
-npm test
-npm run accounts -- list
-```
-
-The test suite builds the server and exercises both transports with local fixtures. It uses no live social accounts. For a build without tests, run `npm run build`.
+For development, run `npm --prefix mcp-server test` from the repository root. The test suite exercises both transports with local fixtures and uses no live social accounts.
 
 Point your MCP client at the absolute path to the built server. Use the same Node.js installation for the worker and the client.
 
@@ -49,7 +31,9 @@ The [Publishing Engine](../publishing-engine/README.md) checks for due posts eve
 
 ## Connect accounts
 
-Enter credentials through standard input. The following examples use the 1Password CLI as a source. Substitute your own password manager or a private input stream. Use one credential per line and keep it out of the chat and command arguments.
+Run `npm run connect` from the repository root to connect a Bluesky account interactively with hidden credential input. You can also pass a platform and target to the root command, for example `npm run connect -- telegram @example_channel`.
+
+For automation, enter credentials through standard input. Run the following examples from the `mcp-server` directory. They use the 1Password CLI as a source. Substitute your own password manager or a private input stream. Use one credential per line and keep it out of the chat and command arguments.
 
 ```sh
 op read 'op://Private/Bluesky/app-password' | node dist/accounts.js connect bluesky example.bsky.social
