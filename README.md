@@ -169,26 +169,40 @@ Community Edition stores drafts and delivery data in SQLite, encrypts stored pla
 
 ### FAQ
 
-**Where are my credentials stored?**
+<details>
+<summary><strong>Where are my credentials stored?</strong></summary>
 
 Your social account credentials are encrypted in your local SQLite database. By default, the database and its encryption key are in `~/.current-phase-community`. Anyone with both files can decrypt the credentials. [Storage and backups](./mcp-server/README.md#data-and-development)
 
-**Does Current Phase have access to my posts?**
+</details>
+
+<details>
+<summary><strong>Does Current Phase have access to my posts?</strong></summary>
 
 Community Edition stores your drafts and publishing history on your server and does not sync them to Current Phase Cloud. Your connected MCP client can read the posts you give it access to. When you publish, the worker sends the post to the destination platform.
 
-**What happens if my computer goes offline?**
+</details>
+
+<details>
+<summary><strong>What happens if my computer goes offline?</strong></summary>
 
 If it hosts your worker and shuts down or sleeps, queued posts stay in SQLite. Posts that are due can go out when the worker restarts and has internet access. If a connection drops during delivery, check the Delivery Report before retrying.
 
-**Can I use Community Edition without a Cloud account?**
+</details>
+
+<details>
+<summary><strong>Can I use Community Edition without a Cloud account?</strong></summary>
 
 Yes. You can run it on your own machine and connect supported social accounts with your own credentials. Your MCP client may require its own account.
 
-**Can I migrate to Cloud later?**
+</details>
+
+<details>
+<summary><strong>Can I migrate to Cloud later?</strong></summary>
 
 Yes. You can sign up for [Current Phase Cloud](https://currentphase.app/auth/register) and reconnect your social accounts there. Community Edition does not transfer your local drafts, schedule or publishing history automatically.
 
+</details>
 
 ## Development
 
