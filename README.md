@@ -59,43 +59,36 @@
 
 ## See what you can do
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/chat-examples.png">
-  <img src="./docs/readme/chat-examples.webp" width="960" alt="Animated examples for X showing a draft, a weekly publishing schedule, and a technical quality check">
-</picture>
-
-<details>
-<summary>Copy an example prompt</summary>
-
-```text
-Draft an X post announcing our spring collection
-```
-
-```text
-Show my X publishing schedule for this week
-```
-
-```text
-Check my X draft before I publish it
-```
-
-</details>
-
-<details>
-<summary>Widget screenshots</summary>
-
 <table>
   <tr>
-    <td width="50%" align="center"><a href="./post-composer/"><strong>Compose and preview</strong></a><br><img src="./docs/readme/composer.png" width="420" alt="Post Composer with a draft in the Bluesky preview"></td>
-    <td width="50%" align="center"><a href="./publishing-calendar/"><strong>Schedule publications</strong></a><br><img src="./docs/readme/calendar.png" width="420" alt="Weekly Publishing Calendar with a scheduled post selected"></td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
+        <img src="./docs/readme/composer.webp" width="432" alt="Draft a Bluesky post for a spring launch in Post Composer">
+      </picture>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
+        <img src="./docs/readme/calendar.webp" width="432" alt="View three scheduled posts in the weekly Publishing Calendar">
+      </picture>
+    </td>
   </tr>
   <tr>
-    <td width="50%" align="center"><a href="./quality-check/"><strong>Check before publishing</strong></a><br><img src="./docs/readme/quality.png" width="420" alt="Quality Check with a Ghost draft that needs changes and a Discord draft that passes"></td>
-    <td width="50%" align="center"><a href="./delivery-report/"><strong>Track delivery</strong></a><br><img src="./docs/readme/delivery.png" width="420" alt="Delivery Report confirming a Telegram publication"></td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
+        <img src="./docs/readme/quality.webp" width="432" alt="Check Bluesky and Ghost drafts for technical issues">
+      </picture>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
+        <img src="./docs/readme/delivery.webp" width="432" alt="Confirm that a Telegram post was published">
+      </picture>
+    </td>
   </tr>
 </table>
-
-</details>
 
 ## Features
 
