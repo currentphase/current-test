@@ -1,0 +1,37 @@
+{
+  "name": "@current-phase/post-composer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "assets/Onest-OFL.txt"],
+  "scripts": {
+    "prebuild": "npm --prefix ../account-manager run build && npm --prefix ../multi-platform-preview run build && npm --prefix ../quality-check run build",
+    "build": "tsc -p tsconfig.json && tsc -p widget && node build-widget.mjs",
+    "check": "tsc -p tsconfig.json --noEmit && tsc -p widget",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:browser": "node --test test/widget.browser.mjs"
+  },
+  "dependencies": {
+    "@current-phase/account-manager": "file:../account-manager",
+    "@current-phase/social-connectors": "file:../social-connectors"
+  },
+  "devDependencies": {
+    "@current-phase/multi-platform-preview": "file:../multi-platform-preview",
+    "@current-phase/quality-check": "file:../quality-check",
+    "@current-phase/native-preview": "file:../native-preview",
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "^5.9.0",
+    "zod": "^4.6.7"
+  }
+}

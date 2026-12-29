@@ -1,0 +1,24 @@
+{
+  "name": "@current-phase/publishing-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p widget && node build-widget.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:browser": "node --test test/calendar.browser.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "^5.9.0",
+    "zod": "^4.6.7"
+  }
+}

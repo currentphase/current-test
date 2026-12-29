@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Phase · Media library</title>
+  <!--styles-->
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+    <h1>Media library</h1>
+    <p id="feedback" aria-live="polite" role="status">Opening library…</p>
+    <section id="library" hidden aria-label="Images">
+      <div class="controls">
+        <input id="search" type="search" maxlength="160" placeholder="Search images" aria-label="Search by file name">
+        <button id="submit" type="button">Search</button>
+        <select id="format" aria-label="Filter by image format">
+          <option value="">All formats</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+      </div>
+      <ul id="images"></ul>
+      <button id="more" type="button" hidden>Load more</button>
+    </section>
+  </main>
+  <!--script-->
+</body>
+</html>

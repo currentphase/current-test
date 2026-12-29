@@ -1,0 +1,19 @@
+.qc-report {
+  min-width: 0;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #343840;
+  border-radius: 12px;
+  background: #18191c;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.qc-report header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin: 0; }
+.qc-report h3 { margin: 0; font-size: 15px; }
+.qc-report strong { font-size: 12px; }
+.qc-report strong[data-result="passed"] { color: #80d5a5; }
+.qc-report strong[data-result="review"], .qc-report li[data-severity="warning"] { color: #f3cb8b; }
+.qc-report strong[data-result="blocked"], .qc-report li[data-severity="error"] { color: #ffb595; }
+.qc-counts { color: #aab6c6; font-size: 13px; margin: 6px 0 0; }
+.qc-excerpt { margin: 6px 0 0; }
+.qc-report ul { margin: 8px 0 0; padding-inline-start: 18px; }

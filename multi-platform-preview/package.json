@@ -1,0 +1,21 @@
+{
+  "name": "@current-phase/multi-platform-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./styles.css": "./styles.css"
+  },
+  "scripts": {
+    "prebuild": "npm --prefix ../native-preview run build",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "@current-phase/native-preview": "file:../native-preview",
+    "@current-phase/social-connectors": "file:../social-connectors"
+  },
+  "devDependencies": { "typescript": "^5.9.0" }
+}

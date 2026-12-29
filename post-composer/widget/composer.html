@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Phase · Post composer</title>
+  <!--styles-->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+      <span id="status">Post composer</span>
+    </header>
+    <p id="feedback" role="status" aria-live="polite">Opening composer…</p>
+    <section id="editor" hidden>
+      <div class="destination">
+        <span id="logo" aria-hidden="true"></span>
+        <select id="account" aria-label="Publication destination"></select>
+      </div>
+      <div class="publication">
+        <input id="title" type="text" aria-label="Article title" placeholder="Article title" hidden>
+        <textarea id="text" aria-label="Post text" placeholder="Write your post" rows="3"></textarea>
+      </div>
+      <div class="details">
+        <button id="quality-check" class="quality-toggle" type="button" aria-controls="quality-report" aria-expanded="false">Quality Check</button>
+        <span id="limit" aria-live="polite"></span>
+        <span id="counter"></span>
+      </div>
+      <section id="quality-report" aria-label="Technical checks" aria-live="polite" hidden></section>
+      <div class="actions" id="actions">
+        <button id="save" type="button">Save draft</button>
+        <button id="schedule" type="button">Schedule</button>
+        <button id="publish" class="primary" type="button">Publish</button>
+      </div>
+      <section id="review" aria-label="Review publication" hidden>
+        <p id="summary"></p>
+        <label id="time" hidden>Local time <span id="timezone"></span>
+          <input type="datetime-local" id="when">
+        </label>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button>
+          <button type="button" class="primary" id="confirm">Confirm</button>
+        </div>
+      </section>
+    </section>
+    <button id="compare" class="compare-toggle" type="button" aria-controls="comparison" aria-expanded="false" hidden>Compare platforms</button>
+    <section id="comparison" aria-label="Platform comparison" hidden></section>
+  </main>
+  <!--script-->
+</body>
+</html>

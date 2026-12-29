@@ -1,0 +1,40 @@
+{
+  "name": "current-phase-community",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "prebuild": "npm --prefix ../self-hosted-backend run build && npm --prefix ../post-composer run build && npm --prefix ../publishing-calendar run build && npm --prefix ../post-library run build && npm --prefix ../media-library run build && npm --prefix ../delivery-report run build",
+    "build": "tsc -p tsconfig.json",
+    "precheck": "npm run prebuild",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/stdio.js",
+    "http": "node dist/http.js",
+    "worker": "node dist/worker.js",
+    "accounts": "node dist/accounts.js",
+    "media": "node dist/media.js",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@current-phase/account-manager": "file:../account-manager",
+    "@current-phase/delivery-report": "file:../delivery-report",
+    "@current-phase/media-library": "file:../media-library",
+    "@current-phase/post-composer": "file:../post-composer",
+    "@current-phase/post-library": "file:../post-library",
+    "@current-phase/publishing-calendar": "file:../publishing-calendar",
+    "@current-phase/publishing-engine": "file:../publishing-engine",
+    "@current-phase/quality-check": "file:../quality-check",
+    "@current-phase/self-hosted-backend": "file:../self-hosted-backend",
+    "@current-phase/social-connectors": "file:../social-connectors",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "^5.2.1",
+    "jose": "^6.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

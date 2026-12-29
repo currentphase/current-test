@@ -1,0 +1,95 @@
+[data-platform="x"] { --color: #e8e8ed; --mark: url("assets/x-logo.svg"); }
+[data-platform="bluesky"] { --color: #1687ee; --mark: url("assets/bluesky.svg"); }
+[data-platform="telegram"] { --color: #199cd5; --mark: url("assets/telegram.svg"); }
+[data-platform="discord"] { --color: #5865f2; --mark: url("assets/discord.svg"); }
+[data-platform="mastodon"] { --color: #6758e8; --mark: url("assets/mastodon.svg"); }
+[data-platform="slack"] { --color: #611f69; --mark: url("assets/slack.svg"); }
+[data-platform="wordpress"] { --color: #21759b; --mark: url("assets/wordpress.svg"); }
+[data-platform="devto"] { --color: #16161a; --mark: url("assets/devdotto.svg"); }
+[data-platform="hashnode"] { --color: #2962ff; --mark: url("assets/hashnode.svg"); }
+[data-platform="tumblr"] { --color: #364c68; --mark: url("assets/tumblr.svg"); }
+[data-platform="medium"] { --color: #222; --mark: url("assets/medium.svg"); }
+[data-platform="ghost"] { --color: #1d2733; --mark: url("assets/ghost.svg"); }
+[data-platform="x"] #logo { background: #111; }
+
+.native-preview {
+  --surface: #17212b;
+  --ink: #eef3f6;
+  --muted: #a4b3c2;
+  margin-top: 12px;
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  min-width: 0;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+[data-theme="light"] .native-preview { --surface: #fff; --ink: #17212d; --muted: #607084; }
+.native-preview[data-layout="feed"], .native-preview[data-layout="message"] {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: 10px;
+}
+.np-identity { display: flex; align-items: center; gap: 7px; min-width: 0; }
+[data-layout="feed"] .np-identity, [data-layout="message"] .np-identity { display: contents; }
+.np-avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  grid-row: span 3;
+  flex: none;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  background: var(--color, #34455a);
+}
+[data-network="x"] .np-avatar { color: #141414; }
+.np-name { font-size: 14px; overflow-wrap: anywhere; }
+.np-badge { border-radius: 3px; padding: 1px 5px; background: #5865cf; color: white; font: 700 10px/1.4 system-ui; }
+[data-layout="feed"] .np-name, [data-layout="message"] .np-name { grid-column: 2; }
+[data-layout="message"] .np-badge { grid-column: 2; justify-self: start; margin: 3px 0; }
+.np-title, .np-text {
+  min-width: 0;
+  width: 100%;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  font: inherit;
+}
+.np-text { min-height: 78px; max-height: 360px; resize: vertical; field-sizing: content; }
+.np-title::placeholder, .np-text::placeholder { color: var(--muted); }
+.np-title:focus-visible, .np-text:focus-visible { outline: none; }
+.native-preview:focus-within { outline: 2px solid #68d0f0; outline-offset: 2px; }
+[data-layout="feed"] .np-text, [data-layout="message"] .np-text, .np-actions { grid-column: 2; }
+.np-actions { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); margin-top: 8px; max-width: 420px; }
+.np-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-network="x"].native-preview { --surface: #15181c; }
+[data-network="mastodon"].native-preview { --surface: #222333; }
+[data-network="tumblr"].native-preview { --surface: #27394b; }
+[data-network="discord"].native-preview { --surface: #25262c; }
+[data-network="slack"].native-preview { --surface: #242328; }
+[data-theme="light"] .native-preview:is([data-layout="feed"], [data-layout="message"]) { --surface: #f5f6f9; }
+.native-preview[data-network="telegram"] {
+  display: block;
+  background: #202f3f url("assets/telegram-channel-pattern.webp") center / 400px repeat;
+  border-radius: 12px 12px 12px 4px;
+}
+[data-theme="light"] .native-preview[data-network="telegram"] { background: #e0eddf; }
+[data-network="telegram"] .np-identity { display: flex; color: #7ac8e9; }
+[data-theme="light"] [data-network="telegram"] .np-identity { color: #176f86; }
+[data-network="telegram"] .np-avatar, [data-layout="empty"] .np-avatar { display: none; }
+[data-layout="article"].native-preview { --surface: #1a1b1e; padding: clamp(16px, 4vw, 30px); }
+[data-theme="light"] [data-layout="article"].native-preview { --surface: #fff; }
+[data-layout="article"] .np-title { font-size: clamp(22px, 5vw, 36px); font-weight: 750; line-height: 1.15; margin-bottom: 12px; }
+[data-layout="article"] .np-avatar { width: 30px; height: 30px; }
+[data-layout="article"] .np-text { margin-top: 12px; }
+[data-network="medium"] :is(.np-title, .np-text), [data-network="ghost"] .np-text { font-family: Georgia, serif; }
+[data-network="hashnode"] .np-title { text-align: center; }
+[data-network="hashnode"] .np-identity { justify-content: center; }
+@media (max-width: 440px) {
+  .native-preview:is([data-layout="feed"], [data-layout="message"]) { grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; }
+  .np-avatar { width: 32px; height: 32px; }
+}

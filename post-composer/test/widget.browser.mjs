@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { chromium } from "playwright";
+import { composerResource } from "@current-phase/post-composer";
+import { platforms, capabilities } from "@current-phase/social-connectors";
+
+test("the sandboxed composer validates text and schedules only after confirmation", { timeout: 20000 }, async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CP_BROWSER_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 600 }, timezoneId: "Europe/Moscow" });
+  page.setDefaultTimeout(5000);
+  await page.setContent('<iframe sandbox="allow-scripts" style="border:0;width:100%;height:100%"></iframe>');
+  const state = {
+    accounts: [
+      ...platforms.map(platform => ({ id: platform, platform, name: capabilities[platform].name })),
+    ],
+    account_id: null, post_id: null, expected_revision: null,
+    text: "", saved_text: null, can_save: true, can_publish: true,
+  };
+  await page.evaluate(({ html, state }) => {
+    const frame = document.querySelector("iframe");
+    window.calls = [];
+    window.addEventListener("message", event => {
+      if (event.source !== frame.contentWindow) return;
+      const { method, id, params } = event.data;
+      const send = message => frame.contentWindow.postMessage({ jsonrpc: "2.0", ...message }, "*");
+      if (method === "ui/initialize") {
+        send({ id, result: {
+          protocolVersion: params.protocolVersion,
+          hostInfo: { name: "test", version: "1" },
+          hostCapabilities: { serverTools: {} },
+          hostContext: { theme: "dark" },
+        } });
+      }
+      if (method === "ui/notifications/initialized") {
+        send({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: state } });
+      }
+      if (method === "tools/call") {
+        window.calls.push(params);
+        if (params.name === "validate_publications") {
+          const entry = {
+            platform: "bluesky", destination: "Bluesky", ready: false, text: { count: 301, limit: 300, bytes: 301 },
+            issues: [{ field: "text", code: "TEXT_LIMIT", message: "Bluesky allows 300 graphemes", severity: "error" }],
+          };
+          send({ id, result: { content: [], structuredContent: { reports: [entry] } } });
+          return;
+        }
+        const post = {
+          id: "p", revision: 1, account_id: "telegram", content: params.arguments.content,
+          status: params.name === "schedule_post" ? "scheduled" : "draft",
+        };
+        send({ id, result: { content: [], structuredContent: { post } } });
+      }
+    });
+    frame.srcdoc = html;
+  }, { html: composerResource.text, state });
+
+  const editor = page.frameLocator("iframe");
+  await editor.locator("#text").fill("界".repeat(150));
+  await editor.locator("#compare").click();
+  const comparison = editor.locator("#comparison");
+  assert.equal(await comparison.locator(".mp-card").count(), 12);
+  assert.match(await comparison.locator('[data-platform="x"] .mp-warning').textContent(), /Text too long/);
+  assert.match(await comparison.locator('[data-platform="ghost"] .mp-warning').textContent(), /Add a title/);
+  await editor.locator("#text").fill("<b>Draft</b>");
+  assert.equal(await comparison.locator('[data-platform="x"] .np-text').textContent(), "<b>Draft</b>");
+  assert.equal(await comparison.locator('[data-platform="x"] .np-text b').count(), 0);
+  assert.ok(await comparison.evaluate(panel => panel.scrollWidth <= panel.clientWidth));
+  await editor.locator("#compare").click();
+  assert.equal(await comparison.isVisible(), false);
+  assert.equal(await editor.locator("#text").inputValue(), "<b>Draft</b>");
+  assert.equal(await page.evaluate(() => window.calls.length), 0);
+  for (const platform of platforms) {
+    await editor.locator("#account").selectOption(platform);
+    assert.equal(await editor.locator("#editor .native-preview").getAttribute("data-network"), platform);
+    assert.equal(await editor.locator("#title").isVisible(), Boolean(capabilities[platform].titleLimit));
+  }
+  await editor.locator("#account").selectOption("ghost");
+  await editor.locator("#text").fill("Article body");
+  assert.equal(await editor.locator("#save").isDisabled(), true);
+  await editor.locator("#title").fill("Release notes");
+  assert.equal(await editor.locator("#save").isEnabled(), true);
+  await editor.locator("#account").selectOption("bluesky");
+  await editor.locator("#text").fill("a".repeat(301));
+  await editor.locator("#quality-check").click();
+  await editor.locator("#quality-report").getByText("Needs changes").waitFor();
+  const inspection = await page.evaluate(() => window.calls.splice(0));
+  assert.deepEqual(inspection.map(call => call.name), ["validate_publications"]);
+  assert.equal(inspection[0].arguments.content.text.length, 301);
+  assert.equal(await editor.locator("#save").isDisabled(), true);
+  await editor.locator("#account").selectOption("bluesky");
+  assert.equal(await editor.locator("#save").isDisabled(), true);
+  await editor.locator("#account").selectOption("telegram");
+  assert.equal(await editor.locator("#quality-report").isVisible(), false);
+  await editor.locator("#text").fill("Hello, Telegram!");
+  await editor.locator("#schedule").click();
+  assert.equal(await page.evaluate(() => window.calls.length), 0);
+  await editor.locator("#when").fill("2099-01-02T03:04");
+  await editor.locator("#confirm").click();
+  await editor.locator("#status").filter({ hasText: "Scheduled" }).waitFor();
+  const calls = await page.evaluate(() => window.calls);
+  assert.deepEqual(calls.map(call => call.name), ["create_post", "schedule_post"]);
+  assert.equal(calls[0].arguments.account_id, "telegram");
+  assert.deepEqual(calls[1].arguments, {
+    post_id: "p", expected_revision: 1, confirm_publish: true, publish_at: "2099-01-02T00:04:00.000Z",
+  });
+  assert.ok(await editor.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
+
+  await page.evaluate(state => {
+    document.querySelector("iframe").contentWindow.postMessage({
+      jsonrpc: "2.0", method: "ui/notifications/tool-result",
+      params: { content: [], structuredContent: state },
+    }, "*");
+  }, { ...state, text: "Preview without connections", accounts: [] });
+  await editor.locator("#feedback").filter({ hasText: "Connect a social account" }).waitFor();
+  await editor.locator("#compare").click();
+  assert.equal(await comparison.locator(".mp-card").count(), 12);
+  assert.equal(await comparison.locator('[data-platform="x"] .np-text').textContent(), "Preview without connections");
+
+  await page.evaluate(state => {
+    document.querySelector("iframe").contentWindow.postMessage({
+      jsonrpc: "2.0", method: "ui/notifications/tool-result",
+      params: { content: [], structuredContent: state },
+    }, "*");
+  }, {
+    ...state, post_id: "disconnected-draft", account_id: "telegram", expected_revision: 3,
+    text: "Existing draft", saved_text: "Existing draft", destination_available: false, can_publish: false,
+  });
+  await editor.locator("#feedback").filter({ hasText: "The original account is disconnected" }).waitFor();
+  await editor.locator("#text").fill("Updated draft");
+  assert.equal(await editor.locator("#save").isEnabled(), true);
+  assert.equal(await editor.locator("#publish").isDisabled(), true);
+});

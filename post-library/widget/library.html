@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Phase · Post library</title>
+  <!--styles-->
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+    <h1>Post library</h1>
+    <p id="feedback" role="status" aria-live="polite">Opening library…</p>
+    <div id="library" hidden>
+      <div class="search">
+        <input id="search" type="search" maxlength="160" placeholder="Search posts" aria-label="Search text or title">
+        <button id="submit" type="button">Search</button>
+      </div>
+      <div class="filters">
+        <select id="platform" aria-label="Filter by platform"><option value="">All platforms</option></select>
+        <select id="account" aria-label="Filter by account"><option value="">All accounts</option></select>
+        <select id="status" aria-label="Filter by status"><option value="">Any status</option></select>
+      </div>
+      <ul id="posts" aria-label="Posts"></ul>
+      <button id="more" type="button" hidden>Load more</button>
+    </div>
+    <section id="detail" aria-labelledby="detail-heading" hidden>
+      <button id="back" type="button">‹ Back to library</button>
+      <h2 id="detail-heading" tabindex="-1">Post</h2>
+      <p id="detail-meta"></p>
+      <p id="body"></p>
+      <p id="receipt"></p>
+      <button id="link" type="button" hidden>View published post ↗</button>
+    </section>
+  </main>
+  <!--script-->
+</body>
+</html>

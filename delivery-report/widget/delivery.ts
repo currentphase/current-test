@@ -1,0 +1,133 @@
+import { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
+import { deliveryStatuses, outcomes, publicPostLink, type DeliveryPost, type DeliveryReport } from "../src/report.js";
+
+type Page = ReturnType<DeliveryReport<DeliveryPost>["read"]>;
+type Entry = Page["entries"][number];
+
+const app = new App({ name: "Current Phase Delivery Report", version: "0.1.0" });
+const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const accounts = element<HTMLSelectElement>("account");
+const status = element<HTMLSelectElement>("status");
+const entries = element("entries");
+const feedback = element("feedback");
+const more = element<HTMLButtonElement>("more");
+const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+let single: string | null = null;
+let before: string | null = null;
+let filters: Page["filters"] = {};
+let request = 0;
+let names = new Map<string, string>();
+
+function line(card: HTMLElement, value: string, style = "detail") {
+  const text = document.createElement("p");
+  text.className = style;
+  text.textContent = value;
+  card.append(text);
+}
+
+function timestamp(card: HTMLElement, label: string, value: string | null) {
+  if (!value) return;
+  const time = new Date(value);
+  if (!Number.isNaN(time.getTime())) line(card, `${label} · ${formatter.format(time)}`);
+}
+
+function renderEntry(entry: Entry, post?: Page["post"]) {
+  const card = document.createElement("li");
+  card.className = "entry";
+  card.dataset.post = entry.id;
+  const header = document.createElement("header");
+  const account = document.createElement("h2");
+  account.textContent = names.get(entry.account_id) || entry.platform;
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.dataset.status = entry.status;
+  badge.textContent = outcomes[entry.status].label;
+  header.append(account, badge);
+  card.append(header);
+  line(card, post ? post.content.title ?? post.content.text : entry.excerpt, "excerpt");
+  line(card, outcomes[entry.status].description);
+  timestamp(card, "Scheduled", entry.scheduled_at);
+  timestamp(card, "Attempt started", entry.claimed_at);
+  timestamp(card, "Published", entry.published_at);
+  if (entry.error_code) line(card, `Code · ${entry.error_code}`);
+  if (entry.external_id) line(card, `Publication ID · ${entry.external_id}`);
+
+  const href = publicPostLink(entry.external_url);
+  if (href && entry.status === "published") {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "view";
+    link.textContent = "View post ↗";
+    link.onclick = async () => {
+      try {
+        const response = await app.openLink({ url: href });
+        if (response.isError) feedback.textContent = "Unable to open the post link";
+      } catch {
+        feedback.textContent = "Unable to open the post link";
+      }
+    };
+    card.append(link);
+  }
+  return card;
+}
+
+function render(page: Page, append = false) {
+  if (!append) {
+    before = null;
+    single = page.post_id;
+    filters = page.filters;
+    element("filters").hidden = !!single;
+    names = new Map(page.accounts.map(account => [account.id, `${account.name} · ${account.platform}`]));
+    accounts.replaceChildren(new Option("All accounts", ""), ...Array.from(names, ([id, name]) => new Option(name, id)));
+    if (filters.account_id && !names.has(filters.account_id)) {
+      accounts.add(new Option("Selected account", filters.account_id));
+    }
+    accounts.value = filters.account_id ?? "";
+    status.replaceChildren(new Option("All statuses", ""), ...deliveryStatuses.map(item => new Option(outcomes[item].label, item)));
+    status.value = filters.status ?? "";
+    entries.replaceChildren();
+  }
+  const visible = new Set(Array.from(entries.children, child => (child as HTMLElement).dataset.post));
+  entries.append(...page.entries.filter(entry => !visible.has(entry.id)).map(entry => renderEntry(entry, page.post)));
+  before = page.next_before;
+  more.hidden = !before;
+  more.disabled = false;
+  feedback.textContent = entries.children.length ? "" : "No deliveries match these filters";
+}
+
+async function load(cursor?: string) {
+  const current = ++request;
+  feedback.textContent = "Loading delivery status…";
+  more.disabled = true;
+  try {
+    const args = single ? { post_id: single }
+      : cursor ? { ...filters, before: cursor }
+      : { account_id: accounts.value || undefined, status: status.value || undefined };
+    const result = await app.callServerTool({ name: "open_publication_delivery", arguments: args });
+    if (current !== request) return;
+    const page = result.structuredContent as unknown as Page | undefined;
+    if (result.isError || !page?.entries) throw new Error("Missing delivery status");
+    render(page, Boolean(cursor));
+  } catch {
+    if (current === request) {
+      feedback.textContent = "Unable to load delivery status. Try refreshing";
+      more.disabled = false;
+    }
+  }
+}
+
+accounts.onchange = status.onchange = () => void load();
+element("refresh").onclick = () => void load();
+more.onclick = () => { if (before) void load(before); };
+app.ontoolresult = result => {
+  const page = result.structuredContent as unknown as Page | undefined;
+  if (result.isError || !page?.entries) {
+    feedback.textContent = "Unable to open the delivery report";
+    return;
+  }
+  request++;
+  element("report").hidden = false;
+  render(page);
+};
+void app.connect().catch(() => { feedback.textContent = "Unable to connect to the MCP host"; });

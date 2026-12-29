@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { chromium } from "playwright";
+import { calendarResource } from "@current-phase/publishing-calendar";
+
+test("calendar browses local dates, filters accounts and loads a second page", { timeout: 20000 }, async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CP_BROWSER_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 }, locale: "en-US", timezoneId: "America/New_York" });
+  page.setDefaultTimeout(5000);
+  await page.setContent('<iframe sandbox="allow-scripts" style="border:0;width:100%;height:100%"></iframe>');
+  await page.evaluate(html => {
+    const frame = document.querySelector("iframe");
+    const accounts = [{ id: "fixture", platform: "telegram", name: "News" }];
+    const state = { accounts, account_id: null, custom_range: true, from: "2026-03-01T05:00:00Z", posts: [] };
+    const entry = {
+      id: "one", account_id: "fixture", scheduled_at: "2026-03-09T01:00:00Z",
+      status: "scheduled", content: { platform: "telegram", text: "<b>Release</b>" },
+    };
+    window.calls = [];
+    window.addEventListener("message", event => {
+      if (event.source !== frame.contentWindow) return;
+      const { method, id, params } = event.data;
+      const send = message => frame.contentWindow.postMessage({ jsonrpc: "2.0", ...message }, "*");
+      if (method === "ui/initialize") {
+        send({ id, result: {
+          protocolVersion: params.protocolVersion, hostInfo: { name: "test", version: "1" },
+          hostCapabilities: { serverTools: {} }, hostContext: {},
+        } });
+      }
+      if (method === "ui/notifications/initialized") {
+        send({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: state } });
+      }
+      if (method === "tools/call") {
+        const args = params.arguments;
+        window.calls.push({ name: params.name, ...args });
+        const march = args.from.startsWith("2026-03");
+        const posts = !march ? [] : args.after ? [{ ...entry, id: "two", status: "published" }] : [entry];
+        send({ id, result: { content: [], structuredContent: {
+          ...state, account_id: args.account_id ?? null, posts, next_after: march && !args.after ? "one" : null,
+        } } });
+      }
+    });
+    frame.srcdoc = html;
+  }, calendarResource.text);
+
+  const calendar = page.frameLocator("iframe");
+  await calendar.locator('[data-day="2026-03-08"]').filter({ hasText: "1" }).click();
+  assert.match(await calendar.locator("#posts").textContent(), /Scheduled.*<b>Release<\/b>/);
+  assert.equal(await calendar.locator("#posts b").count(), 0);
+  await calendar.locator("#more").click();
+  await calendar.locator('[data-status="published"]').waitFor();
+  await calendar.locator("#accounts").selectOption("fixture");
+  await calendar.locator("#next").click();
+  await calendar.locator("#month").filter({ hasText: "April 2026" }).waitFor();
+  await calendar.locator("#empty").filter({ hasText: "No publications for this day" }).waitFor();
+  assert.ok(await calendar.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
+  const calls = await page.evaluate(() => window.calls);
+  assert.ok(calls.every(call => call.name === "open_publication_calendar"));
+  assert.equal(calls[0].from, "2026-03-01T05:00:00.000Z");
+  assert.equal(calls[0].until, "2026-04-01T04:00:00.000Z");
+  assert.equal(calls[1].after, "one");
+  assert.equal(calls.at(-1).account_id, "fixture");
+});

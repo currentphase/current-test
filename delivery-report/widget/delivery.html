@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Phase · Delivery report</title>
+  <!--styles-->
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+    <h1>Delivery report</h1>
+    <p id="feedback" aria-live="polite" role="status">Opening report…</p>
+    <section id="report" hidden aria-label="Publication outcomes">
+      <div class="toolbar">
+        <div id="filters">
+          <select id="account" aria-label="Filter by account"><option value="">All accounts</option></select>
+          <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
+        </div>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <ul id="entries"></ul>
+      <button id="more" type="button" hidden>Load more</button>
+    </section>
+  </main>
+  <!--script-->
+</body>
+</html>

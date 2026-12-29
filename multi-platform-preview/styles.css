@@ -1,0 +1,17 @@
+#comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+.mp-card { min-width: 0; padding: 12px; border: 1px solid #383a40; border-radius: 15px; }
+.mp-header { display: flex; align-items: center; gap: 8px; }
+.mp-header h2 { font-size: 14px; margin: 0; }
+.mp-mark { width: 17px; height: 17px; flex: none; background: var(--color); mask: var(--mark) center / contain no-repeat; }
+.mp-card:is([data-platform="devto"], [data-platform="medium"], [data-platform="ghost"]) .mp-mark { background: #e8e8ed; }
+.mp-counter { margin-inline-start: auto; font-size: 12px; color: #b5c3d6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mp-warning { margin-top: 8px; font-size: 12px; color: #ffacaa; }
+.mp-card :is(.np-text, .np-title) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.mp-card .np-text { min-height: 0; max-height: 160px; overflow: auto; }
+.mp-card .np-title { font-size: clamp(20px, 4vw, 28px); }

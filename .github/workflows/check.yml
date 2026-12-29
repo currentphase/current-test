@@ -1,0 +1,60 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            social-connectors/package-lock.json
+            account-manager/package-lock.json
+            native-preview/package-lock.json
+            multi-platform-preview/package-lock.json
+            quality-check/package-lock.json
+            post-composer/package-lock.json
+            publishing-calendar/package-lock.json
+            post-library/package-lock.json
+            media-library/package-lock.json
+            delivery-report/package-lock.json
+            publishing-engine/package-lock.json
+            self-hosted-backend/package-lock.json
+            mcp-server/package-lock.json
+      - run: npm --prefix social-connectors ci
+      - run: npm --prefix social-connectors test
+      - run: npm --prefix account-manager ci
+      - run: npm --prefix account-manager test
+      - run: npm --prefix native-preview ci
+      - run: npm --prefix native-preview test
+      - run: npm --prefix multi-platform-preview ci
+      - run: npm --prefix multi-platform-preview test
+      - run: npm --prefix quality-check ci
+      - run: npm --prefix quality-check test
+      - run: npm --prefix post-composer ci
+      - run: npm --prefix post-composer test
+      - run: npm exec --prefix post-composer -- playwright install --with-deps --only-shell chromium
+      - run: npm --prefix post-composer run test:browser
+      - run: npm --prefix quality-check run test:browser
+      - run: npm --prefix publishing-calendar ci
+      - run: npm --prefix publishing-calendar test
+      - run: npm --prefix publishing-calendar run test:browser
+      - run: npm --prefix post-library ci
+      - run: npm --prefix post-library test
+      - run: npm --prefix post-library run test:browser
+      - run: npm --prefix media-library ci
+      - run: npm --prefix media-library test
+      - run: npm --prefix media-library run test:browser
+      - run: npm --prefix delivery-report ci
+      - run: npm --prefix delivery-report test
+      - run: npm --prefix delivery-report run test:browser
+      - run: npm --prefix publishing-engine ci
+      - run: npm --prefix publishing-engine test
+      - run: npm --prefix self-hosted-backend ci
+      - run: npm --prefix self-hosted-backend test
+      - run: npm --prefix mcp-server ci
+      - run: npm --prefix mcp-server test
