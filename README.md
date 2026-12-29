@@ -38,54 +38,34 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="./docs/readme/composer.webp">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
-          <img src="./docs/readme/composer.webp" width="432" alt="Turn this product update into posts for X, Bluesky and Telegram">
-        </picture>
-      </a>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
+        <img src="./docs/readme/composer.webp" width="432" alt="Turn this product update into posts for X, Bluesky and Telegram">
+      </picture>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="./docs/readme/calendar.webp">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
-          <img src="./docs/readme/calendar.webp" width="432" alt="Show me what's scheduled across all my accounts this week">
-        </picture>
-      </a>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
+        <img src="./docs/readme/calendar.webp" width="432" alt="Show me what's scheduled across all my accounts this week">
+      </picture>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="./docs/readme/quality.webp">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
-          <img src="./docs/readme/quality.webp" width="432" alt="Check my posts for publishing issues before they go live">
-        </picture>
-      </a>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
+        <img src="./docs/readme/quality.webp" width="432" alt="Check my posts for publishing issues before they go live">
+      </picture>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="./docs/readme/delivery.webp">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
-          <img src="./docs/readme/delivery.webp" width="432" alt="Show me which posts were published successfully">
-        </picture>
-      </a>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
+        <img src="./docs/readme/delivery.webp" width="432" alt="Show me which posts were published successfully">
+      </picture>
     </td>
   </tr>
 </table>
-
-<details>
-<summary>Try these examples in Community Edition</summary>
-
-Use an MCP client with widget support and [connect your accounts](./mcp-server/README.md#connect-accounts). The examples use X, Bluesky and Telegram. The screenshots show the built-in desktop widgets at 860 px wide. The dates and account names are illustrative.
-
-1. **Draft posts.** Paste the update “Dark mode is live. Users can switch themes in Settings.” Ask your client to write a version for each platform. Use `open_post_composer` once per account with its `account_id` and `content.text`. Save each draft separately. The animation shows three composer views in sequence.
-2. **Check posts.** Pass the saved IDs to `validate_publications` as `post_ids`. To reproduce the blocked result, check a draft whose account is disconnected. The second view checks two drafts with active accounts.
-3. **Review the week.** After approving and scheduling posts, call `open_publication_calendar` with `from` and `until` set to the start of this week and the start of next week. Leave `account_id` empty to include all accounts. Select a day to see its posts.
-4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo starts with one result and switches account filters to show the other posts. It uses simulated provider responses. Your report shows the results recorded by your local worker.
-
-</details>
 
 ## Features
 
@@ -140,6 +120,18 @@ Keep the worker running for scheduled posts. Add this server to an MCP client wi
 ```
 
 Connect a destination through the [Account Manager CLI](./mcp-server/README.md#connect-accounts) and ask your client to open Post Composer. Choose the transport supported by your client. The interactive widgets require an MCP Apps host. [See the server guide for HTTP setup and tool reference.](./mcp-server/README.md)
+
+<details>
+<summary>Try these examples in Community Edition</summary>
+
+Use an MCP client with widget support and [connect your accounts](./mcp-server/README.md#connect-accounts). The examples use X, Bluesky and Telegram. The previews show the main parts of each widget. The dates and account names are illustrative.
+
+1. **Draft posts.** Paste the update “Dark mode is live. Users can switch themes in Settings.” Ask your client to write a version for each platform. Use `open_post_composer` once per account with its `account_id` and `content.text`. Save each draft separately. The animation shows three composer views in sequence.
+2. **Check posts.** Pass the saved IDs to `validate_publications` as `post_ids`. To reproduce the blocked result, check a draft whose account is disconnected. The second view checks two drafts with active accounts.
+3. **Review the week.** After approving and scheduling posts, call `open_publication_calendar` with `from` and `until` set to the start of this week and the start of next week. Leave `account_id` empty to include all accounts. Select a day to see its posts.
+4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo shows one result at a time for three accounts. It uses simulated provider responses. Your report shows the results recorded by your local worker.
+
+</details>
 
 ## Current Phase Cloud vs Community Edition
 
