@@ -127,7 +127,7 @@ Connect a destination through the [Account Manager CLI](./mcp-server/README.md#c
 Use an MCP client with widget support and [connect your accounts](./mcp-server/README.md#connect-accounts). The examples use X, Bluesky and Telegram. The previews show the main parts of each widget. The dates and account names are illustrative.
 
 1. **Draft posts.** Paste the update “Dark mode is live. Users can switch themes in Settings.” Ask your client to write a version for each platform. Use `open_post_composer` once per account with its `account_id` and `content.text`. Save each draft separately. The animation shows three composer views in sequence.
-2. **Check posts.** Pass the saved IDs to `validate_publications` as `post_ids`. To reproduce the blocked result, check a draft whose account is disconnected. The second view checks two drafts with active accounts.
+2. **Check posts.** Call `validate_publications` with a connected Ghost account and article content without a title. The check reports “Enter an article title.” Add the title and check again to see the same article pass. For saved drafts, pass their IDs as `post_ids`.
 3. **Review the week.** After approving and scheduling posts, call `open_publication_calendar` with `from` and `until` set to the start of this week and the start of next week. Leave `account_id` empty to include all accounts. Select a day to see its posts.
 4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo shows one result at a time for three accounts. It uses simulated provider responses. Your report shows the results recorded by your local worker.
 
