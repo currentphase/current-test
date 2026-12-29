@@ -167,6 +167,29 @@ To schedule or publish, run `npm run worker` in a separate terminal.
 
 Community Edition stores drafts and delivery data in SQLite, encrypts stored platform credentials and keeps imported media on the self-hosted instance. The worker sends publication requests to the configured providers. See the [self-hosted backend](./self-hosted-backend/README.md) and [social connector guide](./social-connectors/README.md) for storage and credential setup.
 
+### FAQ
+
+**Where are my credentials stored?**
+
+Your social account credentials are encrypted in your local SQLite database. By default, the database and its encryption key are in `~/.current-phase-community`. Anyone with both files can decrypt the credentials. [Storage and backups](./mcp-server/README.md#data-and-development)
+
+**Does Current Phase have access to my posts?**
+
+Community Edition stores your drafts and publishing history on your server and does not sync them to Current Phase Cloud. Your connected MCP client can read the posts you give it access to. When you publish, the worker sends the post to the destination platform.
+
+**What happens if my computer goes offline?**
+
+If it hosts your worker and shuts down or sleeps, queued posts stay in SQLite. Posts that are due can go out when the worker restarts and has internet access. If a connection drops during delivery, check the Delivery Report before retrying.
+
+**Can I use Community Edition without a Cloud account?**
+
+Yes. You can run it on your own machine and connect supported social accounts with your own credentials. Your MCP client may require its own account.
+
+**Can I migrate to Cloud later?**
+
+Yes. You can sign up for [Current Phase Cloud](https://currentphase.app/auth/register) and reconnect your social accounts there. Community Edition does not transfer your local drafts, schedule or publishing history automatically.
+
+
 ## Development
 
 Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
