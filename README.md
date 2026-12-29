@@ -115,13 +115,13 @@ npm run setup
   <a href="./docs/client-setup.md#codex"><img src="./docs/readme/codex.png" width="18" height="18" alt=""> <strong>Codex</strong></a>
 </p>
 
-**3. Connect Bluesky**
+**3. Connect your first account**
 
 ```bash
 npm run connect
 ```
 
-Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords)
+For Bluesky, enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). For another platform, pass its name and target when required. [See the account setup guide](./mcp-server/README.md#connect-accounts)
 
 **4. Ask for your first draft**
 
@@ -131,7 +131,17 @@ Current Phase opens a draft for review. In a text-only client, ask to see it in 
 
 <img src="./docs/readme/first-draft.png" width="380" alt="The first Bluesky draft in Current Phase Post Composer">
 
-To schedule or publish, run `npm run worker` in a separate terminal
+**5. Schedule your first post**
+
+Start the worker in a separate terminal and leave it running.
+
+```bash
+npm run worker
+```
+
+In Post Composer, choose **Schedule**, set a future date and time, then click **Confirm**. In a text-only client, ask it to save the draft and propose tomorrow at 10 AM in your timezone. Confirm the draft and time before scheduling.
+
+Your post appears as **Scheduled** in the Publishing Calendar. The worker sends it when it’s due
 
 [Client compatibility](./docs/client-setup.md#client-compatibility) · [Docker Compose](./docs/client-setup.md#docker-compose) · [Try the widget examples](./docs/client-setup.md#try-the-widget-examples)
 
