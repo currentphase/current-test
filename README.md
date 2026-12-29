@@ -67,6 +67,14 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
   </tr>
 </table>
 
+### Prefer to skip the setup?
+
+Use Current Phase Cloud with managed connections, hosted publishing and advanced automation.
+
+**Schedule your posts. Close your laptop. We'll handle the rest.**
+
+**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-how-you-run-current-phase)
+
 ## Features
 
 - Connect accounts for text posts, channel messages and Markdown articles
@@ -125,40 +133,21 @@ To schedule or publish, run `npm run worker` in a separate terminal.
 - MCP Apps widgets in HTML, CSS and JavaScript
 - A local publication worker for scheduled delivery
 
-## Current Phase Cloud vs Community Edition
+## Choose how you run Current Phase
 
-[Current Phase Cloud](https://currentphase.app/) is the managed subscription. Community Edition runs the core publishing workflow on your own machine. See [Cloud plans](https://currentphase.app/pricing) for subscription details.
-
-| Area | Current Phase Cloud | Community Edition (self-hosted) |
+| | Community Edition | Current Phase Cloud |
 | --- | --- | --- |
-| **Cost** | Subscription by plan | Run it on your own infrastructure |
-| **Setup** | Sign in to the hosted workspace | Set up Node.js, SQLite and an MCP client |
-| **Hosting and data** | Managed by Current Phase | Local database and media storage |
-| **Social platform credentials** | Managed connections where available | Bring provider credentials, tokens or webhooks |
-| **MCP** | Hosted MCP endpoint | Run your own MCP server with stdio or HTTP |
-| **Drafts and scheduling** | Hosted publishing workflow | Post Composer, Publishing Calendar and a local worker |
-| **Previews** | Native and multi-platform previews | Native and multi-platform previews |
-| **Quality checks** | Technical and advanced checks | Technical checks |
-| **Post and media libraries** | In the hosted workspace | Basic post and media libraries |
-| **Publication status** | Delivery Report and managed reliability | Basic Delivery Report |
-| **Managed OAuth infrastructure** | Hosted authorization and account connections | — |
-| **Bulk Operations** | Work with multiple posts in one action | — |
-| **Brand Profile** | Save brand voice and preferences | — |
-| **Brand Intelligence** | Use brand context across content workflows | — |
-| **Multi-brand Management** | Manage separate brands in one workspace | — |
-| **Semantic Search** | Find content by meaning | — |
-| **Smart Content Planning** | Get suggestions for your publishing calendar | — |
-| **Content Repurposing** | Adapt existing material for other formats and channels | — |
-| **Advanced Quality Check** | Review content beyond technical publication limits | — |
-| **Version History** | Review previous revisions | — |
-| **Reliability Engine** | Managed delivery reliability and recovery | — |
-| **Proactive Monitoring** | Monitor issues that can interrupt publishing | — |
-| **Advanced Analytics** | Review performance and engagement | — |
-| **Automation Engine** | Run configured publishing workflows | — |
-| **Autopilot** | Automate routine publishing tasks | — |
-| **Team Management** | Manage workspace members and access | — |
-| **Billing** | Manage subscriptions and invoices | — |
-| **Production infrastructure** | Managed hosting and operations | — |
+| Hosting | Your infrastructure | Fully managed |
+| Setup | Manual installation | Sign in and connect |
+| Account connections | Your credentials | Managed where available |
+| Drafts & previews | ✓ | ✓ |
+| Scheduled publishing | Requires a running worker | Hosted publishing |
+| Bulk operations | — | ✓ |
+| Brand management | — | ✓ |
+| Advanced automation | — | ✓ |
+| | **[Self-host →](#quickstart)** | **[Try Cloud ↗](https://currentphase.app/auth/register)** |
+
+**[View full feature comparison →](./docs/feature-comparison.md)**
 
 ## Data and credentials
 
