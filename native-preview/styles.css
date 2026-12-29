@@ -61,14 +61,38 @@
 [data-network="slack"].native-preview { --surface: #242328; }
 [data-theme="light"] .native-preview:is([data-layout="feed"], [data-layout="message"]) { --surface: #f5f6f9; }
 .native-preview[data-network="telegram"] {
-  display: block;
-  background: #202f3f url("assets/telegram-channel-pattern.webp") center / 400px repeat;
-  border-radius: 12px 12px 12px 4px;
+  --surface: #202f3f;
+  --ink: #edf3f8;
+  --muted: #a1b3c2;
+  --telegram-sender: #7ac8e9;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  background: url("assets/telegram-channel-pattern.webp") center / 400px repeat,
+    linear-gradient(145deg, #172b3b, #101c28);
+  font-family: Arial, Helvetica, sans-serif;
 }
-[data-theme="light"] .native-preview[data-network="telegram"] { background: #e0eddf; }
-[data-network="telegram"] .np-identity { display: flex; color: #7ac8e9; }
-[data-theme="light"] [data-network="telegram"] .np-identity { color: #176f86; }
+[data-theme="light"] .native-preview[data-network="telegram"] {
+  --surface: #fff;
+  --ink: #262a29;
+  --muted: #526963;
+  --telegram-sender: #176f86;
+  background: radial-gradient(ellipse at 20% 30%, #eef1d9, transparent 58%), #dbe9d8;
+}
+.np-telegram-message {
+  width: fit-content;
+  max-width: min(100%, 440px);
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 11px 11px 11px 4px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px #08121d40;
+}
+.np-telegram-message:has(textarea) { width: min(100%, 440px); }
+[data-network="telegram"] .np-identity { display: flex; color: var(--telegram-sender); }
 [data-network="telegram"] .np-avatar, [data-layout="empty"] .np-avatar { display: none; }
+[data-network="telegram"] .np-text { display: block; min-height: 0; padding: 4px 0 0; }
+.np-telegram-time { display: block; margin-top: 3px; text-align: right; color: var(--muted); font-size: 11px; }
 [data-layout="article"].native-preview { --surface: #1a1b1e; padding: clamp(16px, 4vw, 30px); }
 [data-theme="light"] [data-layout="article"].native-preview { --surface: #fff; }
 [data-layout="article"] .np-title { font-size: clamp(22px, 5vw, 36px); font-weight: 750; line-height: 1.15; margin-bottom: 12px; }

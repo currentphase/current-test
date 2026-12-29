@@ -93,6 +93,11 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   await editor.locator("#account").selectOption("telegram");
   assert.equal(await editor.locator("#quality-report").isVisible(), false);
   await editor.locator("#text").fill("Hello, Telegram!");
+  const telegramMessage = editor.locator("#editor .np-telegram-message");
+  assert.equal(await telegramMessage.locator("#text").inputValue(), "Hello, Telegram!");
+  assert.match(await telegramMessage.locator("time").textContent(), /^\d{2}:\d{2}$/);
+  assert.notEqual(await telegramMessage.evaluate(el => getComputedStyle(el).backgroundColor),
+    await telegramMessage.evaluate(el => getComputedStyle(el.parentElement).backgroundColor));
   await editor.locator("#schedule").click();
   assert.equal(await page.evaluate(() => window.calls.length), 0);
   await editor.locator("#when").fill("2099-01-02T03:04");

@@ -33,6 +33,9 @@ const paths: Record<Action, string> = {
 };
 
 export class NativePreview {
+  private readonly identity: HTMLElement;
+  private readonly message: HTMLElement;
+  private readonly previewTime: HTMLTimeElement;
   private readonly name: HTMLElement;
   private readonly avatar: HTMLElement;
   private readonly badge: HTMLElement;
@@ -45,8 +48,8 @@ export class NativePreview {
     private readonly text: HTMLElement,
   ) {
     const doc = root.ownerDocument;
-    const identity = doc.createElement("div");
-    identity.className = "np-identity";
+    this.identity = doc.createElement("div");
+    this.identity.className = "np-identity";
     this.avatar = doc.createElement("span");
     this.avatar.className = "np-avatar";
     this.avatar.setAttribute("aria-hidden", "true");
@@ -54,14 +57,19 @@ export class NativePreview {
     this.name.className = "np-name";
     this.badge = doc.createElement("span");
     this.badge.className = "np-badge";
-    identity.append(this.avatar, this.name, this.badge);
+    this.identity.append(this.avatar, this.name, this.badge);
+    this.message = doc.createElement("div");
+    this.message.className = "np-telegram-message";
+    this.previewTime = doc.createElement("time");
+    this.previewTime.className = "np-telegram-time";
+    this.previewTime.title = "Preview time";
     this.actions = doc.createElement("div");
     this.actions.className = "np-actions";
     this.actions.setAttribute("aria-hidden", "true");
     root.classList.add("native-preview");
     title.classList.add("np-title");
     text.classList.add("np-text");
-    root.replaceChildren(title, identity, text, this.actions);
+    root.replaceChildren(title, this.identity, text, this.actions);
   }
 
   update(account?: { platform: Platform; name: string }) {
@@ -69,6 +77,17 @@ export class NativePreview {
     this.avatar.textContent = Array.from(account?.name.trim() ?? "").slice(0, 2).join("").toUpperCase();
     const platform = account?.platform;
     if (platform === this.platform && this.root.dataset.layout) return;
+    if (platform === "telegram") {
+      const now = new Date();
+      this.previewTime.dateTime = now.toISOString();
+      this.previewTime.textContent = new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit", minute: "2-digit", hour12: false,
+      }).format(now);
+      this.message.append(this.identity, this.text, this.previewTime);
+      this.root.insertBefore(this.message, this.actions);
+    } else if (this.platform === "telegram") {
+      this.message.replaceWith(this.identity, this.text);
+    }
     this.platform = platform;
     const layout: Layout | undefined = platform && layouts[platform];
     this.root.dataset.layout = layout?.kind ?? "empty";
