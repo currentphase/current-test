@@ -7,6 +7,8 @@
   </a>
 </p>
 
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
+
 ## Manage your social media directly from ChatGPT, Claude & Codex.
 
 Write a post in chat, see how it’ll look on each platform and choose when to publish. Send it now or schedule it for later. Current Phase works with 12 platforms.
@@ -171,4 +173,6 @@ Run `npm test` in an individual package or `npm --prefix mcp-server test` for th
 
 ## License
 
-A distribution license has not yet been selected.
+Current Phase Community Edition is licensed under the [GNU Affero General Public License v3.0](./LICENSE) (AGPL-3.0-only).
+
+This license covers the Community Edition source code in this repository. Third-party components retain their own licenses.
