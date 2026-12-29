@@ -61,7 +61,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/chat-examples.png">
-  <img src="./docs/readme/chat-examples.gif" width="960" alt="Three example requests open the Current Phase X composer, weekly publishing calendar, and draft quality check with demo data">
+  <img src="./docs/readme/chat-examples.webp" width="960" alt="Animated examples for X showing a draft, a weekly publishing schedule, and a technical quality check">
 </picture>
 
 <details>
