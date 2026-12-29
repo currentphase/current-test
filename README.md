@@ -8,16 +8,14 @@
 </p>
 
 [![Checks](https://github.com/currentphase/current-test/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/currentphase/current-test/actions/workflows/check.yml)
-[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-blue)](./package.json)
+[![Version: v0.1.0](https://img.shields.io/badge/version-v0.1.0-blue)](./package.json)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
-
-If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test)
 
 ## Manage your social media directly from ChatGPT, Claude & Codex
 
-Write a post in chat, see how it’ll look on each platform and choose when to publish. Send it now or schedule it for later. Current Phase works with 12 platforms.
+Create, preview, schedule and publish content across 12 platforms from a single conversation
 
-Run Current Phase on your own server. Your drafts and publishing history stay there.
+Open-source MCP server. Self-hosted. Your data stays on your infrastructure
 
 <p>
   <img src="./docs/readme/chatgpt.png" width="22" height="22" alt="ChatGPT" title="ChatGPT"> ChatGPT · <img src="./docs/readme/claude.png" width="22" height="22" alt="Claude" title="Claude"> Claude · <img src="./docs/readme/codex.png" width="22" height="22" alt="Codex" title="Codex"> Codex
@@ -72,6 +70,8 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
     </td>
   </tr>
 </table>
+
+If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test)
 
 ### Prefer to skip the setup?
 
