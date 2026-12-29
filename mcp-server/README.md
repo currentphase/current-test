@@ -83,7 +83,7 @@ For interactive editing use [Post Composer](../post-composer/README.md) in an MC
 3. After approval, pass `confirm_publish: true` to `publish_post` or `schedule_post`. Scheduling also requires a future `publish_at` with a UTC offset, such as `2030-05-01T10:00:00+03:00`.
 4. Query `open_publication_delivery` with the post ID. A successful response to the submission itself means the post entered the queue. A `published` receipt includes the provider ID and a link when available.
 
-Open the [Publishing Calendar](../publishing-calendar/README.md) with `open_publication_calendar`. The current month is the default. The calendar also accepts an inclusive `from` and exclusive `until` and sorts by scheduled time or actual publication time for immediate posts. Pass `next_after` as `after` for the next page. The library sorts newest first and uses `before`. Both accept an optional account ID and a limit of 1–100.
+Open the [Publishing Calendar](../publishing-calendar/README.md) with `open_publication_calendar`. The widget shows the selected week. Text clients receive the current UTC month by default. The tool also accepts an inclusive `from` and exclusive `until` and sorts by scheduled time or actual publication time for immediate posts. Pass `next_after` as `after` for the next page. The library sorts newest first and uses `before`. Both accept an optional account ID and a limit of 1–100.
 
 A provider rejection produces `failed`. A timeout, missing receipt or interrupted worker produces `uncertain`. Check the destination before resubmitting. The worker never retries an uncertain delivery automatically.
 

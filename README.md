@@ -62,11 +62,11 @@
 <table>
   <tr>
     <td width="50%" align="center"><a href="./post-composer/"><strong>Compose and preview</strong></a><br><img src="./docs/readme/composer.png" width="420" alt="Post Composer with a draft in the Bluesky preview"></td>
-    <td width="50%" align="center"><a href="./publishing-calendar/"><strong>Schedule publications</strong></a><br><img src="./docs/readme/calendar.png" width="420" alt="Publishing Calendar with a scheduled post selected"></td>
+    <td width="50%" align="center"><a href="./publishing-calendar/"><strong>Schedule publications</strong></a><br><img src="./docs/readme/calendar.png" width="420" alt="Weekly Publishing Calendar with a scheduled post selected"></td>
   </tr>
   <tr>
     <td width="50%" align="center"><a href="./quality-check/"><strong>Check before publishing</strong></a><br><img src="./docs/readme/quality.png" width="420" alt="Quality Check with a Ghost draft that needs changes and a Discord draft that passes"></td>
-    <td width="50%" align="center"><a href="./delivery-report/"><strong>Track delivery</strong></a><br><img src="./docs/readme/delivery.png" width="420" alt="Delivery Report with published and uncertain delivery states for Telegram"></td>
+    <td width="50%" align="center"><a href="./delivery-report/"><strong>Track delivery</strong></a><br><img src="./docs/readme/delivery.png" width="420" alt="Delivery Report confirming a Telegram publication"></td>
   </tr>
 </table>
 

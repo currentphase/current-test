@@ -1,20 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PublishingCalendar } from "@current-phase/publishing-calendar";
-import { dayKey, monthDays, monthRange } from "../dist/dates.js";
+import { dayKey, shiftDay, weekRange, weekStart } from "../dist/dates.js";
 
-test("local month boundaries follow daylight saving time", () => {
+test("local week boundaries follow daylight saving time", () => {
   const previous = process.env.TZ;
   process.env.TZ = "America/New_York";
   try {
-    assert.deepEqual(monthRange(new Date(2026, 2, 15)), {
-      from: "2026-03-01T05:00:00.000Z",
-      until: "2026-04-01T04:00:00.000Z",
+    assert.deepEqual(weekRange(new Date(2026, 2, 8)), {
+      from: "2026-03-02T05:00:00.000Z",
+      until: "2026-03-09T04:00:00.000Z",
     });
-    const february = monthDays(new Date(2028, 1, 15));
-    assert.equal(february.leading, 1);
-    assert.equal(february.days.length, 29);
-    assert.equal(dayKey(february.days.at(-1)), "2028-02-29");
+    const monday = weekStart(new Date(2028, 1, 29));
+    assert.equal(dayKey(monday), "2028-02-28");
+    assert.equal(dayKey(shiftDay(monday, 6)), "2028-03-05");
   } finally {
     if (previous === undefined) delete process.env.TZ;
     else process.env.TZ = previous;

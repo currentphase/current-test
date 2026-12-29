@@ -37,21 +37,38 @@ function renderEntry(entry: Entry, post?: Page["post"]) {
   card.className = "entry";
   card.dataset.post = entry.id;
   const header = document.createElement("header");
-  const account = document.createElement("h2");
-  account.textContent = names.get(entry.account_id) || entry.platform;
-  const badge = document.createElement("span");
-  badge.className = "badge";
-  badge.dataset.status = entry.status;
-  badge.textContent = outcomes[entry.status].label;
-  header.append(account, badge);
+  const outcome = outcomes[entry.status];
+  const heading = document.createElement("h2");
+  heading.className = "badge";
+  heading.dataset.status = entry.status;
+  const indicator = document.createElement("span");
+  indicator.className = "outcome-icon";
+  indicator.setAttribute("aria-hidden", "true");
+  indicator.textContent = entry.status === "published" ? "✓" : "!";
+  heading.append(indicator, outcome.label);
+
+  const destination = document.createElement("div");
+  destination.className = "destination";
+  destination.dataset.platform = entry.platform;
+  const icon = document.createElement("span");
+  icon.className = "platform-icon";
+  icon.setAttribute("aria-hidden", "true");
+  destination.append(icon, names.get(entry.account_id) || entry.platform);
+
+  header.append(heading, destination);
   card.append(header);
   line(card, post ? post.content.title ?? post.content.text : entry.excerpt, "excerpt");
-  line(card, outcomes[entry.status].description);
-  timestamp(card, "Scheduled", entry.scheduled_at);
-  timestamp(card, "Attempt started", entry.claimed_at);
-  timestamp(card, "Published", entry.published_at);
-  if (entry.error_code) line(card, `Code · ${entry.error_code}`);
-  if (entry.external_id) line(card, `Publication ID · ${entry.external_id}`);
+  line(card, outcome.description);
+  timestamp(card, entry.published_at ? "Published" : "Scheduled", entry.published_at ?? entry.scheduled_at);
+
+  const history = document.createElement("details");
+  const historyLabel = document.createElement("summary");
+  historyLabel.textContent = "Delivery details";
+  history.append(historyLabel);
+  timestamp(history, "Scheduled", entry.published_at ? entry.scheduled_at : null);
+  timestamp(history, "Attempt started", entry.claimed_at);
+  if (entry.error_code) line(history, `Code · ${entry.error_code}`);
+  if (entry.external_id) line(history, `Publication ID · ${entry.external_id}`);
 
   const href = publicPostLink(entry.external_url);
   if (href && entry.status === "published") {
@@ -69,6 +86,7 @@ function renderEntry(entry: Entry, post?: Page["post"]) {
     };
     card.append(link);
   }
+  if (history.childElementCount > 1) card.append(history);
   return card;
 }
 

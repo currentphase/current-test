@@ -12,7 +12,7 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   await page.evaluate(html => {
     const frame = document.querySelector("iframe");
     const accounts = [{ id: "fixture", platform: "telegram", name: "News" }];
-    const state = { accounts, account_id: null, custom_range: true, from: "2026-03-01T05:00:00Z", posts: [] };
+    const state = { accounts, account_id: null, custom_range: true, from: "2026-03-02T05:00:00Z", posts: [] };
     const entry = {
       id: "one", account_id: "fixture", scheduled_at: "2026-03-09T01:00:00Z",
       status: "scheduled", content: { platform: "telegram", text: "<b>Release</b>" },
@@ -34,10 +34,10 @@ test("calendar browses local dates, filters accounts and loads a second page", {
       if (method === "tools/call") {
         const args = params.arguments;
         window.calls.push({ name: params.name, ...args });
-        const march = args.from.startsWith("2026-03");
-        const posts = !march ? [] : args.after ? [{ ...entry, id: "two", status: "published" }] : [entry];
+        const firstWeek = args.from.startsWith("2026-03-02");
+        const posts = !firstWeek ? [] : args.after ? [{ ...entry, id: "two", status: "published" }] : [entry];
         send({ id, result: { content: [], structuredContent: {
-          ...state, account_id: args.account_id ?? null, posts, next_after: march && !args.after ? "one" : null,
+          ...state, account_id: args.account_id ?? null, posts, next_after: firstWeek && !args.after ? "one" : null,
         } } });
       }
     });
@@ -52,13 +52,13 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   await calendar.locator('[data-status="published"]').waitFor();
   await calendar.locator("#accounts").selectOption("fixture");
   await calendar.locator("#next").click();
-  await calendar.locator("#month").filter({ hasText: "April 2026" }).waitFor();
+  await calendar.locator("#week").filter({ hasText: /Mar 9.+15, 2026/ }).waitFor();
   await calendar.locator("#empty").filter({ hasText: "No publications for this day" }).waitFor();
   assert.ok(await calendar.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
   const calls = await page.evaluate(() => window.calls);
   assert.ok(calls.every(call => call.name === "open_publication_calendar"));
-  assert.equal(calls[0].from, "2026-03-01T05:00:00.000Z");
-  assert.equal(calls[0].until, "2026-04-01T04:00:00.000Z");
+  assert.equal(calls[0].from, "2026-03-02T05:00:00.000Z");
+  assert.equal(calls[0].until, "2026-03-09T04:00:00.000Z");
   assert.equal(calls[1].after, "one");
   assert.equal(calls.at(-1).account_id, "fixture");
 });

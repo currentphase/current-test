@@ -1,5 +1,5 @@
 import { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
-import { dayKey, monthDays, monthRange, monthStart } from "../src/dates.js";
+import { dayKey, shiftDay, weekRange, weekStart } from "../src/dates.js";
 import { entryTime, type CalendarEntry } from "../src/calendar.js";
 
 interface Page {
@@ -19,11 +19,12 @@ const days = element("days");
 const postsList = element("posts");
 const feedback = element("feedback");
 
-const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+const weekLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+const weekdayLabel = new Intl.DateTimeFormat(undefined, { weekday: "short" });
 const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const timeLabel = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
-let month = monthStart(new Date());
+let week = weekStart(new Date());
 let selected = new Date();
 let entries: CalendarEntry[] = [];
 let nextAfter: string | null = null;
@@ -40,8 +41,8 @@ function setAccounts(page: Page) {
 }
 
 function render() {
-  element("month").textContent = monthLabel.format(month);
-  const { leading, days: dates } = monthDays(month);
+  element("week").textContent = weekLabel.formatRange(week, shiftDay(week, 6));
+  const dates = Array.from({ length: 7 }, (_, index) => shiftDay(week, index));
   const byDay = new Map<string, CalendarEntry[]>();
   for (const post of entries) {
     const time = entryTime(post);
@@ -55,11 +56,6 @@ function render() {
   const active = dayKey(selected);
   const occupied = document.activeElement?.getAttribute("data-day");
   const cells: HTMLElement[] = [];
-  for (let count = 0; count < leading; count++) {
-    const blank = document.createElement("span");
-    blank.setAttribute("aria-hidden", "true");
-    cells.push(blank);
-  }
   for (const date of dates) {
     const key = dayKey(date);
     const count = byDay.get(key)?.length ?? 0;
@@ -73,7 +69,11 @@ function render() {
     const amount = document.createElement("span");
     amount.className = "day-count";
     amount.textContent = count ? String(count) : "";
-    button.append(String(date.getDate()), amount);
+    const weekday = document.createElement("span");
+    weekday.textContent = weekdayLabel.format(date);
+    const number = document.createElement("strong");
+    number.textContent = String(date.getDate());
+    button.append(weekday, number, amount);
     button.onclick = () => { selected = date; render(); };
     cells.push(button);
   }
@@ -96,6 +96,12 @@ function renderPost(post: CalendarEntry) {
   const time = document.createElement("time");
   time.dateTime = entryTime(post)!;
   time.textContent = timeLabel.format(new Date(time.dateTime));
+  const identity = document.createElement("span");
+  identity.className = "event-identity";
+  identity.dataset.platform = post.content.platform;
+  const icon = document.createElement("span");
+  icon.className = "platform-icon";
+  icon.setAttribute("aria-hidden", "true");
   const destination = document.createElement("span");
   destination.textContent = Array.from(accounts.options).find(option => option.value === post.account_id)?.text ?? post.content.platform;
   const status = document.createElement("strong");
@@ -103,7 +109,8 @@ function renderPost(post: CalendarEntry) {
   status.dataset.status = post.status;
   status.textContent = post.status === "uncertain" ? "Delivery uncertain"
     : post.status.charAt(0).toUpperCase() + post.status.slice(1);
-  header.append(time, destination, status);
+  identity.append(icon, destination);
+  header.append(identity, time, status);
   const title = document.createElement("p");
   title.textContent = post.content.title ?? post.content.text;
   li.append(header, title);
@@ -134,7 +141,7 @@ async function load(after?: string) {
     const result = await app.callServerTool({
       name: "open_publication_calendar",
       arguments: {
-        ...monthRange(month), limit: 50, summary_only: true,
+        ...weekRange(week), limit: 50, summary_only: true,
         ...(accounts.value && { account_id: accounts.value }),
         ...(after && { after }),
       },
@@ -159,12 +166,12 @@ async function load(after?: string) {
 
 function navigate(date: Date) {
   selected = date;
-  month = monthStart(date);
+  week = weekStart(date);
   void load();
 }
 
-element("prev").onclick = () => navigate(monthStart(month, -1));
-element("next").onclick = () => navigate(monthStart(month, 1));
+element("prev").onclick = () => navigate(shiftDay(selected, -7));
+element("next").onclick = () => navigate(shiftDay(selected, 7));
 element("today").onclick = () => navigate(new Date());
 accounts.onchange = () => void load();
 element("refresh").onclick = () => void load();

@@ -1,6 +1,6 @@
 # Publishing Calendar
 
-Call `open_publication_calendar` to open the monthly calendar in an MCP Apps host. Browse months, select a day and filter by connected account. The calendar shows the scheduled time and current delivery status. Immediately published posts use their actual publication time. A successful delivery can include a provider link.
+Call `open_publication_calendar` to open the calendar in an MCP Apps host. Browse weeks, select a day and filter by connected account. The calendar shows the scheduled time and current delivery status. Immediately published posts use their actual publication time. A successful delivery can include a provider link.
 
 The calendar uses the browser timezone, including daylight saving changes. It requests entries in UTC and displays times in the browser's locale. Select **Refresh** to read the latest delivery status.
 

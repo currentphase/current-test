@@ -14,7 +14,17 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
     const verdict = doc.createElement("strong");
     verdict.dataset.result = !report.ready ? "blocked" : report.issues.length ? "review" : "passed";
     verdict.textContent = !report.ready ? "Needs changes" : report.issues.length ? "Review" : "Checks passed";
-    header.append(title, verdict);
+    const identity = doc.createElement("div");
+    identity.className = "qc-identity";
+    if (report.platform) {
+      identity.dataset.platform = report.platform;
+      const icon = doc.createElement("span");
+      icon.className = "platform-icon";
+      icon.setAttribute("aria-hidden", "true");
+      identity.append(icon);
+    }
+    identity.append(title);
+    header.append(identity, verdict);
     article.append(header);
     if (report.excerpt) {
       const excerpt = doc.createElement("p");

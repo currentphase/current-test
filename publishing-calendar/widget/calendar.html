@@ -9,15 +9,15 @@
 <body>
   <main>
     <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
-    <h1>Publishing calendar</h1>
+    <h1 class="visually-hidden">Publishing calendar</h1>
     <p id="feedback" role="status" aria-live="polite">Opening calendar…</p>
     <div id="calendar" hidden>
       <div class="toolbar">
-        <h2 id="month"></h2>
+        <h2 id="week"></h2>
         <div class="navigation">
-          <button id="prev" type="button" aria-label="Previous month">‹</button>
+          <button id="prev" type="button" aria-label="Previous week">‹</button>
           <button id="today" type="button">Today</button>
-          <button id="next" type="button" aria-label="Next month">›</button>
+          <button id="next" type="button" aria-label="Next week">›</button>
         </div>
       </div>
       <div class="filters">
@@ -25,13 +25,12 @@
         <span id="timezone"></span>
         <button id="refresh" type="button">Refresh</button>
       </div>
-      <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      <div id="days" class="days" role="group" aria-label="Days in month"></div>
+      <div id="days" class="days" role="group" aria-label="Days of the week"></div>
       <section class="agenda" aria-labelledby="selected">
         <h2 id="selected"></h2>
         <ul id="posts"></ul>
         <p id="empty"></p>
-        <button id="more" type="button" hidden>Load more of this month</button>
+        <button id="more" type="button" hidden>Load more for this week</button>
       </section>
     </div>
   </main>

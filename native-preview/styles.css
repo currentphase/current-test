@@ -1,16 +1,4 @@
-[data-platform="x"] { --color: #e8e8ed; --mark: url("assets/x-logo.svg"); }
-[data-platform="bluesky"] { --color: #1687ee; --mark: url("assets/bluesky.svg"); }
-[data-platform="telegram"] { --color: #199cd5; --mark: url("assets/telegram.svg"); }
-[data-platform="discord"] { --color: #5865f2; --mark: url("assets/discord.svg"); }
-[data-platform="mastodon"] { --color: #6758e8; --mark: url("assets/mastodon.svg"); }
-[data-platform="slack"] { --color: #611f69; --mark: url("assets/slack.svg"); }
-[data-platform="wordpress"] { --color: #21759b; --mark: url("assets/wordpress.svg"); }
-[data-platform="devto"] { --color: #16161a; --mark: url("assets/devdotto.svg"); }
-[data-platform="hashnode"] { --color: #2962ff; --mark: url("assets/hashnode.svg"); }
-[data-platform="tumblr"] { --color: #364c68; --mark: url("assets/tumblr.svg"); }
-[data-platform="medium"] { --color: #222; --mark: url("assets/medium.svg"); }
-[data-platform="ghost"] { --color: #1d2733; --mark: url("assets/ghost.svg"); }
-[data-platform="x"] #logo { background: #111; }
+@import "./platform-icons.css";
 
 .native-preview {
   --surface: #17212b;
