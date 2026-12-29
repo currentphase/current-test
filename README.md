@@ -38,13 +38,17 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 
 <table>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="left" valign="top"><strong>Turn this product update into posts for X, Bluesky and Telegram</strong></td>
+    <td width="50%" align="left" valign="top"><strong>Show me what's scheduled across all my accounts this week</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/composer.png">
         <img src="./docs/readme/composer.webp" width="432" alt="Turn this product update into posts for X, Bluesky and Telegram">
       </picture>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar.png">
         <img src="./docs/readme/calendar.webp" width="432" alt="Show me what's scheduled across all my accounts this week">
@@ -52,13 +56,17 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="left" valign="top"><strong>Check my posts for publishing issues before they go live</strong></td>
+    <td width="50%" align="left" valign="top"><strong>Show me which posts were published successfully</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
         <img src="./docs/readme/quality.webp" width="432" alt="Check my posts for publishing issues before they go live">
       </picture>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/delivery.png">
         <img src="./docs/readme/delivery.webp" width="432" alt="Show me which posts were published successfully">
@@ -70,12 +78,12 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 <details>
 <summary>Try these examples in Community Edition</summary>
 
-Use an MCP client with widget support and [connect your accounts](./mcp-server/README.md#connect-accounts). The examples use X, Bluesky and Telegram. The dates and account names are illustrative.
+Use an MCP client with widget support and [connect your accounts](./mcp-server/README.md#connect-accounts). The examples use X, Bluesky and Telegram. The screenshots show the built-in widgets at 540 px wide. The dates and account names are illustrative.
 
 1. **Draft posts.** Paste the update “Dark mode is live. Users can switch themes in Settings.” Ask your client to write a version for each platform. Use `open_post_composer` once per account with its `account_id` and `content.text`. Save each draft separately. The animation shows three composer views in sequence.
-2. **Check posts.** Pass the saved IDs to `validate_publications` as `post_ids`. To reproduce the blocked result, check a draft whose account is disconnected. The second view checks three drafts with active accounts.
+2. **Check posts.** Pass the saved IDs to `validate_publications` as `post_ids`. To reproduce the blocked result, check a draft whose account is disconnected. The second view checks two drafts with active accounts.
 3. **Review the week.** After approving and scheduling posts, call `open_publication_calendar` with `from` and `until` set to the start of this week and the start of next week. Leave `account_id` empty to include all accounts. Select a day to see its posts.
-4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo uses simulated provider responses. Your report shows the results recorded by your local worker.
+4. **Review successful deliveries.** Call `open_publication_delivery` with `status` set to `published` and no account filter. The demo starts with one result and switches account filters to show the other posts. It uses simulated provider responses. Your report shows the results recorded by your local worker.
 
 </details>
 
