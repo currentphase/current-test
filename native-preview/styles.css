@@ -81,3 +81,8 @@
   .native-preview:is([data-layout="feed"], [data-layout="message"]) { grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; }
   .np-avatar { width: 32px; height: 32px; }
 }
+
+[data-theme="dark"] .native-preview[data-network="x"] { --surface:#08090a; --ink:#ebedef; --muted:#989fa5; --line:#34393e; --decor:#24282b; --accent:#71bdf0; }
+[data-theme="dark"] .native-preview[data-network="bluesky"] { --surface:#151e2a; --ink:#eff3f9; --muted:#a3afbf; --line:#334052; --decor:#243244; --accent:#82b9ff; }
+[data-theme="dark"] .native-preview[data-network="mastodon"] { --surface:#20202e; --ink:#eeeefa; --muted:#b7b9d1; --line:#44465b; --decor:#34354a; --accent:#b4adff; }
+[data-theme="dark"] .native-preview[data-network="tumblr"] { --surface:#25272c; --ink:#edf0f4; --muted:#b3b9c3; --line:#414650; --decor:#323742; --accent:#99c5ee; }

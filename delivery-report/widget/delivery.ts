@@ -19,7 +19,7 @@ let filters: Page["filters"] = {};
 let request = 0;
 let names = new Map<string, string>();
 
-function line(card: HTMLElement, value: string, style = "detail") {
+function line(card: HTMLElement, value: string, style = "delivery-muted") {
   const text = document.createElement("p");
   text.className = style;
   text.textContent = value;
@@ -34,34 +34,36 @@ function timestamp(card: HTMLElement, label: string, value: string | null) {
 
 function renderEntry(entry: Entry, post?: Page["post"]) {
   const card = document.createElement("li");
-  card.className = "entry";
+  card.className = "delivery-row";
   card.dataset.post = entry.id;
   const header = document.createElement("header");
+  header.className = "delivery-info";
   const outcome = outcomes[entry.status];
   const heading = document.createElement("h2");
-  heading.className = "badge";
+  heading.className = "delivery-title badge";
   heading.dataset.status = entry.status;
   const indicator = document.createElement("span");
-  indicator.className = "outcome-icon";
+  indicator.className = "delivery-tick";
   indicator.setAttribute("aria-hidden", "true");
   indicator.textContent = entry.status === "published" ? "✓" : "!";
   heading.append(indicator, outcome.label);
 
   const destination = document.createElement("div");
-  destination.className = "destination";
+  destination.className = "delivery-destination";
   destination.dataset.platform = entry.platform;
   const icon = document.createElement("span");
   icon.className = "platform-icon";
   icon.setAttribute("aria-hidden", "true");
   destination.append(icon, names.get(entry.account_id) || entry.platform);
 
-  header.append(heading, destination);
-  card.append(header);
-  line(card, post ? post.content.title ?? post.content.text : entry.excerpt, "excerpt");
+  header.append(heading);
+  card.append(header, destination);
+  line(card, post ? post.content.title ?? post.content.text : entry.excerpt, "delivery-excerpt excerpt");
   line(card, outcome.description);
   timestamp(card, entry.published_at ? "Published" : "Scheduled", entry.published_at ?? entry.scheduled_at);
 
   const history = document.createElement("details");
+  history.className = "delivery-history";
   const historyLabel = document.createElement("summary");
   historyLabel.textContent = "Delivery details";
   history.append(historyLabel);
@@ -74,7 +76,7 @@ function renderEntry(entry: Entry, post?: Page["post"]) {
   if (href && entry.status === "published") {
     const link = document.createElement("button");
     link.type = "button";
-    link.className = "view";
+    link.className = "cp-button primary";
     link.textContent = "View post ↗";
     link.onclick = async () => {
       try {
@@ -84,7 +86,10 @@ function renderEntry(entry: Entry, post?: Page["post"]) {
         feedback.textContent = "Unable to open the post link";
       }
     };
-    card.append(link);
+    const actions = document.createElement("div");
+    actions.className = "delivery-actions";
+    actions.append(link);
+    header.append(actions);
   }
   if (history.childElementCount > 1) card.append(history);
   return card;

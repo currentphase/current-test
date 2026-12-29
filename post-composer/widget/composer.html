@@ -7,44 +7,44 @@
   <!--styles-->
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
-      <span id="status">Post composer</span>
+  <main id="composer">
+    <header class="cp-header">
+      <div class="cp-brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+      <span id="status" class="cp-status">Post composer</span>
     </header>
     <p id="feedback" role="status" aria-live="polite">Opening composer…</p>
     <section id="editor" hidden>
-      <div class="destination">
+      <div class="destination-bar"><div class="destination-select">
         <span id="logo" aria-hidden="true"></span>
         <select id="account" aria-label="Publication destination"></select>
-      </div>
+      </div></div>
       <div class="publication">
         <input id="title" type="text" aria-label="Article title" placeholder="Article title" hidden>
         <textarea id="text" aria-label="Post text" placeholder="Write your post" rows="3"></textarea>
       </div>
-      <div class="details">
-        <button id="quality-check" class="quality-toggle" type="button" aria-controls="quality-report" aria-expanded="false">Quality Check</button>
+      <div class="preview-tools">
+        <button id="quality-check" class="cp-button secondary" type="button" aria-controls="quality-report" aria-expanded="false">Quality Check</button>
         <span id="limit" aria-live="polite"></span>
-        <span id="counter"></span>
+        <span id="counter" class="counter-line"></span>
       </div>
       <section id="quality-report" aria-label="Technical checks" aria-live="polite" hidden></section>
-      <div class="actions" id="actions">
-        <button id="save" type="button">Save draft</button>
-        <button id="schedule" type="button">Schedule</button>
-        <button id="publish" class="primary" type="button">Publish</button>
-      </div>
+      <div class="composer-controls"><div class="composer-actions" id="actions">
+        <button class="cp-button secondary" id="save" type="button">Save draft</button>
+        <button class="cp-button secondary" id="schedule" type="button">Schedule</button>
+        <button id="publish" class="cp-button primary" type="button">Publish</button>
+      </div></div>
       <section id="review" aria-label="Review publication" hidden>
         <p id="summary"></p>
         <label id="time" hidden>Local time <span id="timezone"></span>
           <input type="datetime-local" id="when">
         </label>
-        <div class="actions">
-          <button type="button" id="cancel">Cancel</button>
-          <button type="button" class="primary" id="confirm">Confirm</button>
+        <div class="composer-actions">
+          <button class="cp-button secondary" type="button" id="cancel">Cancel</button>
+          <button type="button" class="cp-button primary" id="confirm">Confirm</button>
         </div>
       </section>
     </section>
-    <button id="compare" class="compare-toggle" type="button" aria-controls="comparison" aria-expanded="false" hidden>Compare platforms</button>
+    <button id="compare" class="cp-button secondary compare-toggle" type="button" aria-controls="comparison" aria-expanded="false" hidden>Compare platforms</button>
     <section id="comparison" aria-label="Platform comparison" hidden></section>
   </main>
   <!--script-->

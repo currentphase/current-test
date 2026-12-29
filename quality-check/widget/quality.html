@@ -9,9 +9,11 @@
 <body>
   <main>
     <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
-    <h1>Quality Check</h1>
     <p id="feedback" aria-live="polite" role="status">Opening quality report…</p>
-    <section id="report" aria-label="Technical checks"></section>
+    <section class="quality-shell" aria-label="Technical checks">
+      <div class="quality-heading"><h1>Quality Check</h1></div>
+      <div id="report"></div>
+    </section>
   </main>
   <!--script-->
 </body>

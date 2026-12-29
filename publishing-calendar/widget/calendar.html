@@ -12,20 +12,18 @@
     <h1 class="visually-hidden">Publishing calendar</h1>
     <p id="feedback" role="status" aria-live="polite">Opening calendar…</p>
     <div id="calendar" hidden>
-      <div class="toolbar">
+      <div class="week">
         <h2 id="week"></h2>
-        <div class="navigation">
-          <button id="prev" type="button" aria-label="Previous week">‹</button>
-          <button id="today" type="button">Today</button>
-          <button id="next" type="button" aria-label="Next week">›</button>
-        </div>
+        <button id="today" type="button">Today</button>
+        <button id="prev" class="arrow" type="button" aria-label="Previous week">‹</button>
+        <button id="next" class="arrow" type="button" aria-label="Next week">›</button>
       </div>
-      <div class="filters">
+      <div class="row filters">
         <select id="accounts" aria-label="Filter by account"><option value="">All accounts</option></select>
         <span id="timezone"></span>
         <button id="refresh" type="button">Refresh</button>
       </div>
-      <div id="days" class="days" role="group" aria-label="Days of the week"></div>
+      <nav id="days" class="days" aria-label="Days of the week"></nav>
       <section class="agenda" aria-labelledby="selected">
         <h2 id="selected"></h2>
         <ul id="posts"></ul>

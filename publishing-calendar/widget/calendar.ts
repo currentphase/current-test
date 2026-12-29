@@ -66,8 +66,7 @@ function render() {
     button.setAttribute("aria-pressed", String(key === active));
     button.setAttribute("aria-label", `${dayLabel.format(date)}, ${count} ${count === 1 ? "post" : "posts"}`);
     if (key === today) button.setAttribute("aria-current", "date");
-    const amount = document.createElement("span");
-    amount.className = "day-count";
+    const amount = document.createElement("small");
     amount.textContent = count ? String(count) : "";
     const weekday = document.createElement("span");
     weekday.textContent = weekdayLabel.format(date);
@@ -91,13 +90,13 @@ function render() {
 
 function renderPost(post: CalendarEntry) {
   const li = document.createElement("li");
-  li.className = "event";
+  li.className = "post";
   const header = document.createElement("header");
   const time = document.createElement("time");
   time.dateTime = entryTime(post)!;
   time.textContent = timeLabel.format(new Date(time.dateTime));
   const identity = document.createElement("span");
-  identity.className = "event-identity";
+  identity.className = "identity";
   identity.dataset.platform = post.content.platform;
   const icon = document.createElement("span");
   icon.className = "platform-icon";
@@ -105,15 +104,18 @@ function renderPost(post: CalendarEntry) {
   const destination = document.createElement("span");
   destination.textContent = Array.from(accounts.options).find(option => option.value === post.account_id)?.text ?? post.content.platform;
   const status = document.createElement("strong");
-  status.className = "event-status";
+  status.className = "badge";
   status.dataset.status = post.status;
   status.textContent = post.status === "uncertain" ? "Delivery uncertain"
     : post.status.charAt(0).toUpperCase() + post.status.slice(1);
   identity.append(icon, destination);
-  header.append(identity, time, status);
+  header.append(identity, status);
   const title = document.createElement("p");
   title.textContent = post.content.title ?? post.content.text;
-  li.append(header, title);
+  const copy = document.createElement("div");
+  copy.className = "copy";
+  copy.append(header, title);
+  li.append(time, copy);
   const url = post.external_url && URL.canParse(post.external_url) ? new URL(post.external_url) : null;
   if (post.status === "published" && url && url.protocol === "https:" && !url.username && !url.password) {
     const link = document.createElement("button");
