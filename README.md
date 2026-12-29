@@ -11,9 +11,9 @@
 [![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-blue)](./package.json)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](./LICENSE)
 
-If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test).
+If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test)
 
-## Manage your social media directly from ChatGPT, Claude & Codex.
+## Manage your social media directly from ChatGPT, Claude & Codex
 
 Write a post in chat, see how it’ll look on each platform and choose when to publish. Send it now or schedule it for later. Current Phase works with 12 platforms.
 
@@ -75,9 +75,9 @@ Run Current Phase on your own server. Your drafts and publishing history stay th
 
 ### Prefer to skip the setup?
 
-Use Current Phase Cloud with managed connections, hosted publishing and advanced automation.
+Use Current Phase Cloud with managed connections, hosted publishing and advanced automation
 
-**Schedule your posts. Close your laptop. We'll handle the rest.**
+**Schedule your posts. Close your laptop. We'll handle the rest**
 
 **[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
 
@@ -119,17 +119,17 @@ npm run setup
 npm run connect
 ```
 
-Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords).
+Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords)
 
 **4. Ask for your first draft**
 
-> Draft a Bluesky post announcing my new project.
+> Draft a Bluesky post announcing my new project
 
 Current Phase opens a draft for review. In a text-only client, ask to see it in chat.
 
 <img src="./docs/readme/first-draft.png" width="380" alt="The first Bluesky draft in Current Phase Post Composer">
 
-To schedule or publish, run `npm run worker` in a separate terminal.
+To schedule or publish, run `npm run worker` in a separate terminal
 
 [Client compatibility](./docs/client-setup.md#client-compatibility) · [Docker Compose](./docs/client-setup.md#docker-compose) · [Try the widget examples](./docs/client-setup.md#try-the-widget-examples)
 

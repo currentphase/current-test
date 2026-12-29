@@ -10,7 +10,7 @@ Which platform would you like Current Phase to support?
 
 ## What would you publish?
 
-Describe the kinds of posts or media you want to send and how you would use the integration.
+Describe the kinds of posts or media you want to send and how you would use the integration
 
 ## Official API documentation
 
