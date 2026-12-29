@@ -73,13 +73,15 @@ Open-source MCP server. Self-hosted. Your data stays on your infrastructure
 
 If Current Phase is useful to you, [give the repo a star on GitHub ★](https://github.com/currentphase/current-test)
 
-### Prefer to skip the setup?
+### Want to put your social media on autopilot?
 
-Use Current Phase Cloud with managed connections, hosted publishing and advanced automation
+Plan weeks of content, manage multiple brands and automate publishing directly from your chat
 
 **Schedule your posts. Close your laptop. We'll handle the rest**
 
-**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
+**[Try Cloud free for 3 days ↗](https://currentphase.app/auth/register)**　[Compare editions](#choose-your-edition)
+
+[Free trial](https://currentphase.app/pricing) for eligible users · Connect one social account to start · No card required
 
 ## Features
 
