@@ -256,8 +256,6 @@ Use ChatGPT or Claude on a surface that supports MCP Apps. Availability depends 
 
 ## Development
 
-[Contributing](./CONTRIBUTING.md) · [Code of conduct](./CODE_OF_CONDUCT.md)
-
 Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
 
 ## License
