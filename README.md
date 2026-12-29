@@ -223,6 +223,27 @@ Yes. You can sign up for [Current Phase Cloud](https://currentphase.app/auth/reg
 
 </details>
 
+<details>
+<summary><strong>Is Current Phase Community Edition completely free?</strong></summary>
+
+Yes. The [self-hosted Community Edition](./LICENSE) has no Current Phase subscription fee. Your hosting, AI client or social platform API may have its own costs.
+
+</details>
+
+<details>
+<summary><strong>Can I publish images and videos?</strong></summary>
+
+**Community Edition currently publishes text posts and Markdown articles only.** You can import and preview still images in the [Media Library](./media-library/README.md). Publishing image attachments or videos to social platforms is not supported in Community Edition.
+
+</details>
+
+<details>
+<summary><strong>Which AI assistants support interactive widgets?</strong></summary>
+
+Use ChatGPT or Claude on a surface that supports MCP Apps. Availability depends on how the client is connected and whether interactive apps are enabled. Codex CLI and IDE users can use the tools through text chat. [Check client compatibility and setup](./docs/client-setup.md#client-compatibility)
+
+</details>
+
 ## Development
 
 Run `npm test` in an individual package or `npm --prefix mcp-server test` for the integrated workflow. [GitHub Actions](./.github/workflows/check.yml) builds the packages and exercises the widgets in Chromium. [View checks](https://github.com/currentphase/current-test/actions/workflows/check.yml).
