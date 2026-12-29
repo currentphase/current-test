@@ -57,7 +57,32 @@
   <img src="./docs/readme/codex.png" width="32" height="32" alt="Codex" title="Codex">
 </p>
 
-## See Current Phase in action
+## See what you can do
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/chat-examples.png">
+  <img src="./docs/readme/chat-examples.gif" width="960" alt="Three example requests open the Current Phase X composer, weekly publishing calendar, and draft quality check with demo data">
+</picture>
+
+<details>
+<summary>Copy an example prompt</summary>
+
+```text
+Draft an X post announcing our spring collection
+```
+
+```text
+Show my X publishing schedule for this week
+```
+
+```text
+Check my X draft before I publish it
+```
+
+</details>
+
+<details>
+<summary>Widget screenshots</summary>
 
 <table>
   <tr>
@@ -69,6 +94,8 @@
     <td width="50%" align="center"><a href="./delivery-report/"><strong>Track delivery</strong></a><br><img src="./docs/readme/delivery.png" width="420" alt="Delivery Report confirming a Telegram publication"></td>
   </tr>
 </table>
+
+</details>
 
 ## Features
 
