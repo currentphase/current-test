@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -125,38 +125,6 @@ async function npm(args) {
   });
 }
 
-function nextSteps() {
-  console.log(`\n  ${style("1;92", "Installation complete")}  ${muted(Math.round((Date.now() - started) / 1000) + "s")}`);
-  console.log("\n  Choose how to use Current Phase.");
-  console.log(`\n  ${accent("A  Use it on this computer")}\n`);
-  console.log(`  ${accent("1  Choose your assistant")}\n`);
-  for (const [client, option] of [["Claude Desktop", "claude"], ["Codex CLI", "codex"], ["ChatGPT Desktop", "config"]]) {
-    const command = style("1", `npm run client -- ${option}`);
-    const label = columns >= 50 ? client.padEnd(18) : client + "\n     ";
-    console.log(`     ${label}${command}`);
-  }
-  console.log("     In ChatGPT, open Settings > MCP servers.");
-  console.log("     Add a STDIO server with the printed settings.");
-  console.log("     Restart your app or open a new Codex session.");
-  console.log(`\n  ${accent("2  Connect Bluesky")}\n`);
-  console.log(`     ${style("1", "npm run connect")}`);
-  console.log("     Enter your handle and a Bluesky app password.");
-  console.log("     https://bsky.app/settings/app-passwords");
-  console.log(`\n  ${accent("3  Try your first prompt")}\n`);
-  console.log('     "Draft a Bluesky post about my new project"');
-  console.log(`\n  ${accent("4  Schedule a post")}\n`);
-  console.log(`     ${style("1", "npm run worker")}`);
-  console.log("     Keep this running in a separate terminal.");
-  console.log("     Review your draft, choose a time and confirm.");
-  console.log(`\n  ${accent("B  Host it on your own Linux server or a VPS")}\n`);
-  console.log("     If you installed on your laptop, connect to the server");
-  console.log("     over SSH and run the installation there.");
-  console.log("     Set up HTTPS and sign-in on the server, then paste");
-  console.log("     its MCP address into your assistant.");
-  console.log("     README.md > Quickstart > Install on a server");
-  console.log(`\n  ${muted("Client setup     docs/client-setup.md")}`);
-  console.log(`  ${muted("Other platforms  social-connectors/README.md")}\n`);
-}
 
 async function setup() {
   header();
@@ -193,8 +161,12 @@ async function setup() {
     console.log(`\n  ${style("33", "npm notices")}`);
     for (const warning of warnings) console.log("  " + warning);
   }
-  nextSteps();
-  return 0;
+  console.log(`\n  ${style("1;92", "Installation complete")}  ${muted(Math.round((Date.now() - started) / 1000) + "s")}`);
+  const result = spawnSync(process.execPath, ["scripts/configure.mjs"], { cwd: root, stdio: "inherit" });
+  if (result.error) {
+    console.error("  Could not open configuration. Run npm run configure to continue.");
+  }
+  return result.status ?? 1;
 }
 
 process.exitCode = await setup();

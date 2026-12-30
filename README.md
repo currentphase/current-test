@@ -118,7 +118,7 @@ cd current-phase
 npm run setup
 ```
 
-**2. Connect your assistant.** Run the command for the app you use. Then restart the app or open a new Codex session.
+**2. Connect your assistant.** When installation finishes, choose **1** for this computer and pick your assistant. The installer will open the setup step for that app. To reopen the menu later, run `npm run configure` from the project folder.
 
 | Assistant | What to do |
 | --- | --- |
@@ -126,7 +126,7 @@ npm run setup
 | Claude Desktop on Mac or Windows | Run `npm run client -- claude`. |
 | Codex CLI | Run `npm run client -- codex`. |
 
-**3. Connect Bluesky.** Run `npm run connect` from the project folder. Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). When you're ready to schedule posts, run `npm run worker` in a separate terminal and leave it open.
+**3. Connect Bluesky.** Choose **Connect Bluesky now** in the menu or run `npm run connect` later. Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). When you're ready to schedule posts, run `npm run worker` in a separate terminal and leave it open.
 
 ### Install on a server
 
@@ -141,7 +141,7 @@ cd /opt/current-phase
 npm run setup
 ```
 
-**2. Get your MCP address.** Follow the guide to set up HTTPS and sign-in, then start the server and worker. You'll get an address like `https://mcp.example.com/mcp`, using your own domain. [Start the server →](./docs/self-hosting.md#2-configure-oauth-and-https)
+**2. Get your MCP address.** Choose **2** for a server when installation finishes. The menu points you to the next command based on where your terminal is open. Follow the guide to set up HTTPS and sign-in, then start the server and worker. You'll get an address like `https://mcp.example.com/mcp`, using your own domain. [Start the server →](./docs/self-hosting.md#2-configure-oauth-and-https)
 
 **3. Connect your assistant and Bluesky.** Add that address to your assistant as a remote MCP server and sign in. Then link your Bluesky account on the server to the same user. [Connect Bluesky on the server →](./docs/self-hosting.md#connect-a-social-account)
 
