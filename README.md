@@ -99,11 +99,11 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 Run Current Phase on a Linux VPS. The server stays online when you close your laptop.
 
-> Release candidate. The deployment repository and image below are pending publication. For a build from source, see the [VPS guide](docs/self-hosting.md).
+> **Release candidate 0.1.0-rc.1 · Linux amd64** · [Download the Docker image](https://github.com/currentphase/current-test/releases/tag/v0.1.0-rc.1)
 
 **1. Install Current Phase**
 
-You'll need Git, Docker with Compose, a domain pointing to the VPS and an OAuth provider. Replace the two placeholders with the login and IP address from your VPS provider.
+You'll need Git, curl, Docker with Compose, a domain pointing to the VPS and an OAuth provider. Replace the two placeholders with the login and IP address from your VPS provider.
 
 ```bash
 ssh USER@SERVER_IP
@@ -129,6 +129,17 @@ Enter your hostname in `CP_DOMAIN`. Copy `issuer` and `jwks_uri` from your [OAut
 **3. Start Current Phase**
 
 > **Already hosting a site on this VPS?** The bundled Caddy needs ports 80 and 443. If another proxy uses them, follow the [existing proxy guide](https://github.com/currentphase/currentphase-docker-compose/blob/main/configuration.md#reverse-proxies) before starting.
+
+Download the prebuilt image on your VPS. This works without a GitHub login. Stop if the checksum fails.
+
+```sh
+base=https://github.com/currentphase/current-test/releases/download/v0.1.0-rc.1
+curl -fsSLO "$base/currentphase-amd64.tar.gz" &&
+echo "817841602dd6103dd38d196039094c09d41170f30aec2a3d379f4e09c4a904bc  currentphase-amd64.tar.gz" | sha256sum -c - &&
+docker load -i currentphase-amd64.tar.gz
+```
+
+Once Docker prints **Loaded image**, start the services.
 
 ```bash
 docker compose up -d
