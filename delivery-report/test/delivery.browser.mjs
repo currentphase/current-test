@@ -34,6 +34,10 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
       });
       if (method === "tools/call") {
         window.calls.push({ method, ...params });
+        if (params.arguments.post_id === "one") {
+          send({ id, result: payload({ ...initial, post_id: "one", entries: [published] }) });
+          return;
+        }
         send({ id, result: payload({ ...initial, entries: [uncertain], filters: params.arguments }) });
       }
       if (method === "ui/open-link") {
@@ -59,4 +63,18 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
   assert.equal(calls.at(-1).name, "open_publication_delivery");
   assert.equal(calls.at(-1).arguments.status, "uncertain");
   assert.ok(await widget.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
+
+  await page.evaluate(() => document.querySelector("iframe").contentWindow.postMessage({
+    jsonrpc: "2.0", method: "ui/notifications/tool-result",
+    params: { content: [], structuredContent: { post: {
+      id: "one", account_id: "a", status: "queued", content: { platform: "telegram", text: "Test post" },
+    } } },
+  }, "*"));
+  await widget.locator('.delivery-title[data-status="queued"]').waitFor();
+  assert.equal(await widget.locator(".delivery-actions").count(), 0);
+  await widget.locator('.delivery-title[data-status="published"]').waitFor();
+  assert.equal(await widget.getByRole("button", { name: "View post" }).count(), 1);
+  const refresh = await page.evaluate(() => window.calls.at(-1));
+  assert.equal(refresh.name, "open_publication_delivery");
+  assert.deepEqual(refresh.arguments, { post_id: "one" });
 });

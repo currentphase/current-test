@@ -1,3 +1,5 @@
+import { receiptUpdates, renderEntry } from "../../delivery-report/widget/card.js";
+import { deliveryEntry, outcomes, type DeliveryPost } from "../../delivery-report/src/report.js";
 import { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
 import { capabilities, measureText } from "@current-phase/social-connectors/text";
 import { NativePreview } from "@current-phase/native-preview";
@@ -7,6 +9,7 @@ import type { QualityReport } from "@current-phase/quality-check";
 import type { EditablePost, PostComposer } from "../src/composer.js";
 
 type State = ReturnType<PostComposer<EditablePost>["open"]> & {
+  compare_platforms?: boolean;
   can_save: boolean;
   can_publish: boolean;
 };
@@ -25,7 +28,10 @@ const confirm = element<HTMLButtonElement>("confirm");
 const review = element("review");
 const when = element<HTMLInputElement>("when");
 const feedback = element("feedback");
-const compare = element<HTMLButtonElement>("compare");
+const receipt = element("publication-delivery");
+const updates = receiptUpdates(() => void refreshDelivery());
+let receiptId: string | undefined;
+let receiptRequest = 0;
 const comparison = element("comparison");
 const platformPreview = new MultiPlatformPreview(comparison);
 const quality = element<HTMLButtonElement>("quality-check");
@@ -93,14 +99,14 @@ function showComposer(data: State) {
   requestKey = "";
   review.hidden = true;
   closeQualityCheck();
-  compare.hidden = false;
-  setComparison(false);
+  comparison.hidden = !data.compare_platforms;
   element("actions").hidden = !data.can_save;
   account.replaceChildren();
   text.value = data.text;
   title.value = data.title ?? "";
   editor.hidden = !data.accounts.length;
   if (editor.hidden) {
+    if (!comparison.hidden) refreshComparison();
     message("Connect a social account using the Current Phase CLI");
     return;
   }
@@ -127,14 +133,35 @@ function refreshComparison() {
   });
 }
 
-function setComparison(open: boolean) {
-  comparison.hidden = !open;
-  compare.setAttribute("aria-expanded", String(open));
-  compare.textContent = open ? "Hide comparison" : "Compare platforms";
-  if (open) refreshComparison();
+function showReceipt(post: DeliveryPost) {
+  receiptId = post.id;
+  const destination = state.accounts.find(item => item.id === post.account_id);
+  const card = renderEntry(deliveryEntry(post), post, destination?.name, async url => {
+    if ((await app.openLink({ url })).isError) throw new Error("Cannot open link");
+  }, feedback);
+  element("entries").replaceChildren(card);
+  element("status").textContent = outcomes[post.status].label;
+  editor.hidden = comparison.hidden = true;
+  receipt.hidden = false;
+  message("");
+  updates.track(post.status);
 }
 
-compare.onclick = () => setComparison(comparison.hidden);
+async function refreshDelivery() {
+  if (!receiptId) return;
+  updates.cancel();
+  const current = ++receiptRequest;
+  try {
+    const result = await app.callServerTool({ name: "open_publication_delivery", arguments: { post_id: receiptId } });
+    if (current !== receiptRequest) return;
+    const post = result.structuredContent?.post as DeliveryPost | undefined;
+    if (result.isError || !post || post.id !== receiptId) throw new Error("Missing delivery");
+    showReceipt(post);
+  } catch {
+    if (current === receiptRequest) message("Unable to refresh delivery. Try again", true);
+  }
+}
+element("refresh-delivery").onclick = () => void refreshDelivery();
 
 function closeQualityCheck() {
   checkRequest++;
@@ -238,16 +265,20 @@ async function submit() {
         ...(date ? { publish_at: date.toISOString() } : {}),
       },
     });
-    const post = result.structuredContent?.post as EditablePost | undefined;
-    if (result.isError || !post || post.status !== (date ? "scheduled" : "queued")) {
+    const post = result.structuredContent?.post as DeliveryPost | undefined;
+    if (result.isError || !post || post.id !== state.post_id || post.status !== (date ? "scheduled" : "queued")) {
       message("Check the draft status before trying again", true);
       return;
     }
     state.can_save = false;
     action = undefined;
     review.hidden = true;
-    element("status").textContent = date ? "Scheduled" : "Queued";
-    message(date ? `Scheduled for ${date.toLocaleString()}` : "Added to the publication queue");
+    if (date) {
+      element("status").textContent = "Scheduled";
+      message(`Scheduled for ${date.toLocaleString()}`);
+    } else {
+      showReceipt(post);
+    }
   } catch {
     message("Connection interrupted. Check the draft status before trying again", true);
   } finally {
@@ -278,12 +309,15 @@ function createKey() {
 
 app.ontoolresult = result => {
   if (busy) return;
+  updates.reset();
+  receiptRequest++;
+  receiptId = undefined;
+  receipt.hidden = true;
   const data = result.structuredContent as State | undefined;
   if (!result.isError && result.structuredContent?.content && !data?.accounts) {
     const content = result.structuredContent.content as EditablePost["content"];
     element("status").textContent = "Read only";
-    editor.hidden = compare.hidden = true;
-    setComparison(false);
+    editor.hidden = comparison.hidden = true;
     message(content.text);
     return;
   }

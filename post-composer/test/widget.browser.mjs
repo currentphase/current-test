@@ -20,6 +20,10 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   await page.evaluate(({ html, state }) => {
     const frame = document.querySelector("iframe");
     window.calls = [];
+    window.show = data => frame.contentWindow.postMessage({
+      jsonrpc: "2.0", method: "ui/notifications/tool-result",
+      params: { content: [], structuredContent: { ...state, ...data } },
+    }, "*");
     window.addEventListener("message", event => {
       if (event.source !== frame.contentWindow) return;
       const { method, id, params } = event.data;
@@ -37,6 +41,13 @@ test("the sandboxed composer validates text and schedules only after confirmatio
       }
       if (method === "tools/call") {
         window.calls.push(params);
+        if (["publish_post", "open_publication_delivery"].includes(params.name)) {
+          const sent = params.name === "open_publication_delivery";
+          const post = { id: "p", account_id: "telegram", content: { platform: "telegram", text: "Test receipt" },
+            status: sent ? "published" : "queued", external_url: sent ? "https://example.test/receipt" : null };
+          send({ id, result: { content: [], structuredContent: { post } } });
+          return;
+        }
         if (params.name === "validate_publications") {
           const entry = {
             platform: "bluesky", destination: "Bluesky", ready: false, text: { count: 301, limit: 300, bytes: 301 },
@@ -56,8 +67,11 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   }, { html: composerResource.text, state });
 
   const editor = page.frameLocator("iframe");
-  await editor.locator("#text").fill("界".repeat(150));
-  await editor.locator("#compare").click();
+  await editor.locator("#text").waitFor();
+  assert.equal(await editor.locator("#compare").count(), 0);
+  assert.equal(await editor.locator("#comparison").isVisible(), false);
+  await page.evaluate(() => window.show({ text: "界".repeat(150), compare_platforms: true }));
+  await editor.locator("#comparison").waitFor();
   const comparison = editor.locator("#comparison");
   assert.equal(await comparison.locator(".mp-card").count(), 12);
   assert.match(await comparison.locator('[data-platform="x"] .mp-warning').textContent(), /Text too long/);
@@ -66,7 +80,8 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   assert.equal(await comparison.locator('[data-platform="x"] .np-text').textContent(), "<b>Draft</b>");
   assert.equal(await comparison.locator('[data-platform="x"] .np-text b').count(), 0);
   assert.ok(await comparison.evaluate(panel => panel.scrollWidth <= panel.clientWidth));
-  await editor.locator("#compare").click();
+  await page.evaluate(() => window.show({ text: "<b>Draft</b>" }));
+  await comparison.waitFor({ state: "hidden" });
   assert.equal(await comparison.isVisible(), false);
   assert.equal(await editor.locator("#text").inputValue(), "<b>Draft</b>");
   assert.equal(await page.evaluate(() => window.calls.length), 0);
@@ -111,14 +126,25 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   });
   assert.ok(await editor.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
 
+  await page.evaluate(() => window.show({ text: "Test receipt", saved_text: "Test receipt",
+    account_id: "telegram", post_id: "p", expected_revision: 1 }));
+  await editor.locator("#publish").click();
+  await editor.locator("#confirm").click();
+  await editor.locator('.delivery-title[data-status="queued"]').waitFor();
+  assert.equal(await editor.locator(".delivery-actions").count(), 0);
+  await editor.locator('.delivery-title[data-status="published"]').waitFor();
+  await editor.getByText("View post ↗").waitFor();
+  assert.deepEqual(await page.evaluate(() => window.calls.slice(2).map(c => c.name)), ["publish_post", "open_publication_delivery"]);
+  assert.ok(await editor.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
+
   await page.evaluate(state => {
     document.querySelector("iframe").contentWindow.postMessage({
       jsonrpc: "2.0", method: "ui/notifications/tool-result",
       params: { content: [], structuredContent: state },
     }, "*");
-  }, { ...state, text: "Preview without connections", accounts: [] });
+  }, { ...state, text: "Preview without connections", accounts: [], compare_platforms: true });
   await editor.locator("#feedback").filter({ hasText: "Connect a social account" }).waitFor();
-  await editor.locator("#compare").click();
+  await comparison.waitFor();
   assert.equal(await comparison.locator(".mp-card").count(), 12);
   assert.equal(await comparison.locator('[data-platform="x"] .np-text').textContent(), "Preview without connections");
 

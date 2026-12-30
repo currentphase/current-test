@@ -3,12 +3,13 @@ import { build } from "esbuild";
 import { platformIconStyles } from "../native-preview/build-platform-icons.mjs";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [template, style, preview, comparison, quality, icons, bundle] = await Promise.all([
+const [template, style, preview, comparison, quality, card, icons, bundle] = await Promise.all([
   read("./widget/composer.html"),
   read("./widget/composer.css"),
   readFile(new URL(import.meta.resolve("@current-phase/native-preview/styles.css")), "utf8"),
   readFile(new URL(import.meta.resolve("@current-phase/multi-platform-preview/styles.css")), "utf8"),
   readFile(new URL(import.meta.resolve("@current-phase/quality-check/styles.css")), "utf8"),
+  read("../delivery-report/widget/card.css"),
   platformIconStyles(),
   build({
     entryPoints: ["widget/composer.ts"],
@@ -22,7 +23,8 @@ const [template, style, preview, comparison, quality, icons, bundle] = await Pro
   }),
 ]);
 
-let html = template.replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}</style>`)
+let html = template.replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}
+${card}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
 
 const nativeAssets = new URL("assets/", import.meta.resolve("@current-phase/native-preview/styles.css"));

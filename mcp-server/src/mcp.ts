@@ -113,18 +113,20 @@ export function createServer(service: PublishingService, media: { list(query: Me
       post_id: z.uuid().optional(),
       content: content.partial({ platform: true }).optional(),
       text_only: z.literal(true).optional(),
+      compare_platforms: z.literal(true).optional().describe("Only when the user explicitly asks to compare layouts across platforms"),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: commandMetadata("open_post_composer", composerResource.uri),
   }, input => result(() => {
     if (input.text_only) {
-      if (!input.post_id || input.content || input.account_id) {
+      if (!input.post_id || input.content || input.account_id || input.compare_platforms) {
         throw new RequestError("INVALID_INPUT", "Use only post_id with text_only");
       }
       const post = service.getPost(input.post_id);
       return { post_id: post.id, content: post.content };
     }
-    return service.openComposer(input);
+    const { compare_platforms, ...draft } = input;
+    return { ...service.openComposer(draft), ...(compare_platforms && { compare_platforms }) };
   }));
 
   function register<T extends z.ZodObject>(
@@ -137,7 +139,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     server.registerTool(name, {
       description,
       inputSchema: inputSchema as z.ZodObject,
-      _meta: commandMetadata(name),
+      _meta: commandMetadata(name, name === "publish_post" ? deliveryResource.uri : undefined),
       annotations: {
         readOnlyHint: readOnly,
         destructiveHint: name === "delete_draft" || name === "edit_draft",
@@ -242,7 +244,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
   register("delete_draft", "Delete a draft after user confirmation",
     revision.extend({ confirm_delete: z.literal(true) }).strict(),
     input => service.deleteDraft(input.post_id, input.expected_revision));
-  register("publish_post", "Queue the reviewed revision for immediate delivery. Require explicit user approval",
+  register("publish_post", "Queue the reviewed revision and open its delivery report. Require explicit approval for immediate publication",
     confirmed.strict(), input => ({ post: service.publish(input.post_id, input.expected_revision) }));
   register("schedule_post", "Schedule an approved draft at a future time with an explicit UTC offset",
     confirmed.extend({ publish_at: date }).strict(),

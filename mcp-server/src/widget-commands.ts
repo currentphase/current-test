@@ -1,6 +1,7 @@
 export const instructions = [
   "When the user asks to see social accounts, call open_current_phase_workspace. Use list_accounts only for internal ID lookup.",
   "For a new post, preview or draft, stage the requested text with open_post_composer. Use the connected account ID for the requested platform. Ask which account if ambiguous.",
+  "Only set compare_platforms=true on open_post_composer if the user explicitly requests a layout comparison. publish_post displays the receipt automatically. Never repeat a publish call to check status.",
   "For saved drafts or history use open_content_library. For a text search use search_publications with query. For images use open_media_library. For the schedule use open_publication_calendar.",
   "For preflight checks use validate_publications with unsaved content or up to 20 saved post IDs. Find saved draft IDs with list_posts if needed. For delivery status and published links use open_publication_delivery. To see successful posts use status=published.",
   "Show the requested widget directly. In text-only clients summarize its result. Do not save, schedule or publish based on a preview request.",

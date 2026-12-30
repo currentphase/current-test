@@ -49,19 +49,7 @@ export class DeliveryReport<T extends DeliveryPost> {
     return {
       ...(post ? { post } : {}),
       post_id: post_id ?? null,
-      entries: page.map(row => ({
-        id: row.id,
-        account_id: row.account_id,
-        platform: row.content.platform,
-        excerpt: (row.content.title ?? row.content.text).slice(0, 240).toWellFormed(),
-        status: row.status,
-        scheduled_at: row.scheduled_at,
-        claimed_at: row.claimed_at,
-        published_at: row.published_at,
-        external_id: row.status === "published" ? row.external_id : null,
-        external_url: row.status === "published" ? publicPostLink(row.external_url) : null,
-        error_code: row.status === "failed" || row.status === "uncertain" ? row.error_code : null,
-      })),
+      entries: page.map(deliveryEntry),
       accounts,
       filters,
       next_before: rows.length > limit ? page.at(-1)?.id ?? null : null,
@@ -78,3 +66,19 @@ export const outcomes: Record<ReportStatus, { label: string; description: string
   failed: { label: "Failed", description: "The worker recorded a delivery failure" },
   uncertain: { label: "Delivery uncertain", description: "Check the destination before resubmitting this post" },
 };
+
+export function deliveryEntry(row: DeliveryPost) {
+  return {
+    id: row.id,
+    account_id: row.account_id,
+    platform: row.content.platform,
+    excerpt: (row.content.title ?? row.content.text).slice(0, 240).toWellFormed(),
+    status: row.status,
+    scheduled_at: row.scheduled_at,
+    claimed_at: row.claimed_at,
+    published_at: row.published_at,
+    external_id: row.status === "published" ? row.external_id : null,
+    external_url: row.status === "published" ? publicPostLink(row.external_url) : null,
+    error_code: row.status === "failed" || row.status === "uncertain" ? row.error_code : null,
+  };
+}

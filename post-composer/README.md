@@ -14,7 +14,7 @@ Opening the editor requires `mcp:read`. Saving requires `mcp:write`. Publishing 
 
 The editor uses the same length checks as the social connectors. It saves through `create_post` or `edit_draft` and calls `publish_post` or `schedule_post` only after a separate confirmation. Scheduled times use the user's local timezone and are sent in UTC. The worker handles delivery.
 
-Use **Compare platforms** to see how the current text and title fit across all 12 layouts. The comparison also works before connecting an account.
+Ask your assistant to compare layouts (`open_post_composer` with `compare_platforms: true`) to see how the current text and title fit across all 12 layouts. The comparison also works before connecting an account.
 
 Use **Quality Check** to inspect the current text and title before saving. Changing the content or switching accounts closes the outdated report.
 

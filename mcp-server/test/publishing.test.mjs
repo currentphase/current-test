@@ -74,6 +74,9 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   const matches = await call("search_publications", { query: post.content.text.slice(0, 10) });
   assert.equal(matches.structuredContent.posts[0].id, post.id);
   const deliveryUri = tools.find(tool => tool.name === "open_publication_delivery")._meta.ui.resourceUri;
+  assert.equal(tools.find(tool => tool.name === "publish_post")._meta.ui.resourceUri, deliveryUri);
+  assert.equal((await call("open_post_composer", {})).structuredContent.compare_platforms, undefined);
+  assert.equal((await call("open_post_composer", {compare_platforms:true})).structuredContent.compare_platforms, true);
   assert.match((await client.readResource({ uri: deliveryUri })).contents[0].text, /Delivery report/);
   const draftReceipt = (await call("open_publication_delivery", { post_id: post.id })).structuredContent;
   assert.equal(draftReceipt.post.id, post.id);
