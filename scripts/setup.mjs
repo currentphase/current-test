@@ -32,20 +32,48 @@ const accent = text => style("1;96", text);
 const muted = text => style("2", text);
 const started = Date.now();
 
+function gradient(text) {
+  const start = [42, 143, 240];
+  const end = [27, 198, 255];
+  return Array.from(text, (character, index) => {
+    const position = index / Math.max(text.length - 1, 1);
+    const rgb = start.map((value, channel) => Math.round(value + (end[channel] - value) * position));
+    return style(`38;2;${rgb.join(";")}`, character);
+  }).join("");
+}
+
 function header() {
-  const logo = `
-   #### #   # ####  ####  ##### #   # #####    ####  #   #  ###   #### #####
-  #     #   # #   # #   # #     ##  #   #      #   # #   # #   # #     #
-  #     #   # ####  ####  ####  # # #   #      ####  ##### #####  ###  ####
-  #     #   # #  #  #  #  #     #  ##   #      #     #   # #   #     # #
-   ####  ###  #   # #   # ##### #   #   #      #     #   # #   # ####  #####`;
-  if (columns >= 76) {
-    console.log(style("1", color ? logo.replaceAll("#", "█") : logo));
+  const width = 56;
+  const rows = [
+    ["   ▄██▄          ▄██▄", ""],
+    ["  ██████▄▄████▄▄██████", ""],
+    ["  ████████████████████", "CURRENT PHASE", "title"],
+    [" ▄████████████████████▄", "─────────────", "gradient"],
+    [" ███▀▀▀██████████▀▀▀███", "Community Edition", "gradient"],
+    ["██████▄  ▀████▀  ▄██████", ""],
+    ["████████▄ ████ ▄████████", "Social media management"],
+    [" ▀███████▌████▐███████▀", "for the rest of us"],
+    ["  ▀██████████████████▀", ""],
+    ["    ▀▀████████████▀▀", "↗ currentphase.app", "gradient"],
+    ["        ▀▀▀▀▀▀▀▀", ""],
+  ];
+  console.log();
+  if (columns >= width + 2 && process.stdout.isTTY && process.env.TERM !== "dumb") {
+    const empty = muted("│" + " ".repeat(width) + "│");
+    const rule = "─ " + "─".repeat(width - 4) + " ─";
+    console.log(muted("┌" + rule + "┐"));
+    console.log(empty);
+    for (const [mark, label, tone] of rows) {
+      const art = style("1;97", mark.padEnd(30));
+      const title = tone === "gradient" ? gradient(label) : tone === "title" ? style("1", label) : label;
+      console.log(muted("│") + " " + art + title + " ".repeat(width - 31 - label.length) + muted("│"));
+    }
+    console.log(empty);
+    console.log(muted("└" + rule + "┘"));
   } else {
-    console.log("\n" + style("1", "  Current Phase"));
+    console.log(style("1", "  Current Phase") + "  " + gradient("Community Edition"));
   }
-  console.log(`  ${accent("Community Edition")}  ${muted("v" + version)}\n`);
-  console.log(`  Node.js ${process.versions.node}  |  ${packages.length} packages + 1 build\n`);
+  console.log(`\n  ${muted("v" + version)}  |  Node.js ${process.versions.node}  |  ${packages.length} packages + 1 build\n`);
 }
 
 function progress(index, label) {
