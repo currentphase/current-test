@@ -77,12 +77,14 @@ Open the [Delivery Report](../delivery-report/README.md) with `open_publication_
 
 For a shared installation, configure an OAuth provider that issues signed JWT access tokens with the MCP resource as audience. Run the server behind a TLS reverse proxy. It listens on loopback only.
 
+For a Linux VPS with HTTPS and autostart, follow the [remote deployment guide](../docs/self-hosting.md). For a foreground process, run these commands from the repository root.
+
 ```sh
 export CP_OIDC_ISSUER=https://identity.example.org
 export CP_JWKS_URL=https://identity.example.org/keys
 export CP_PUBLIC_URL=https://mcp.example.org/mcp
 export CP_PORT=3080
-npm run http
+npm --prefix mcp-server run http
 ```
 
 Forward `/mcp` and `/.well-known/oauth-protected-resource/mcp` to the server. Keep the Authorization header and disable request body logging. The client must send a bearer token. The verifier checks the issuer, audience, signature, expiration and required claims `sub`, `iat` and `scope`. Supported algorithms are RS256 and ES256. The provider controls which scopes a client receives. Use a dedicated audience for MCP access tokens.

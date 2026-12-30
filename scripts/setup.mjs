@@ -127,7 +127,11 @@ async function npm(args) {
 
 function nextSteps() {
   console.log(`\n  ${style("1;92", "Current Phase is ready")}  ${muted(Math.round((Date.now() - started) / 1000) + "s")}`);
-  console.log(`\n  ${accent("1  Choose your assistant")}\n`);
+  console.log(`\n  ${accent("Hosting on a server?")}`);
+  console.log("  Set up your HTTPS MCP URL and background worker.");
+  console.log("  docs/self-hosting.md");
+  console.log(`\n  ${accent("Using this computer?")}\n`);
+  console.log(`  ${accent("1  Choose your assistant")}\n`);
   for (const [client, option] of [["Claude Desktop", "claude"], ["Codex CLI", "codex"], ["ChatGPT Desktop", "config"]]) {
     const command = style("1", `npm run client -- ${option}`);
     const label = columns >= 50 ? client.padEnd(18) : client + "\n     ";

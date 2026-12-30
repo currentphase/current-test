@@ -97,53 +97,38 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
-**1. Install Current Phase** · Git and Node.js 24+
+### Host Current Phase on your own server
+
+Run the MCP server and publishing worker on a Linux VPS. Connect your assistant to **`https://mcp.example.com/mcp`**. The worker keeps running after you close your laptop.
+
+You'll need a Linux machine with systemd, Git, Node.js 24+, a domain pointing to the server and an OAuth provider that can issue access tokens for your MCP URL. Use Caddy or an existing HTTPS reverse proxy.
+
+**1. Install on the server**
 
 ```bash
-git clone https://github.com/currentphase/current-test.git current-phase
-cd current-phase
+sudo install -d -m 0755 -o "$(id -un)" /opt/current-phase
+git clone https://github.com/currentphase/current-test.git /opt/current-phase
+cd /opt/current-phase
 npm run setup
 ```
 
-**2. Choose your AI assistant**
+**2. Start the server and worker**
 
-<p>
-  <a href="./docs/client-setup.md#chatgpt"><img src="./docs/readme/chatgpt.png" width="18" height="18" alt=""> <strong>ChatGPT</strong></a>
-  &nbsp;·&nbsp;
-  <a href="./docs/client-setup.md#claude"><img src="./docs/readme/claude.png" width="18" height="18" alt=""> <strong>Claude</strong></a>
-  &nbsp;·&nbsp;
-  <a href="./docs/client-setup.md#codex"><img src="./docs/readme/codex.png" width="18" height="18" alt=""> <strong>Codex</strong></a>
-</p>
+Set up HTTPS and OAuth, run both services on boot and verify the endpoint. [Configure HTTPS and start the services →](./docs/self-hosting.md#2-configure-oauth-and-https)
 
-**3. Connect your first account**
+**3. Connect an account and your assistant**
 
-```bash
-npm run connect
-```
+On the server, connect your Bluesky account under the same OAuth identity you'll use in your assistant. Then add your `https://mcp.example.com/mcp` URL as a remote MCP server and sign in. [Connect Bluesky and verify access →](./docs/self-hosting.md#connect-a-social-account) · [Client compatibility](./docs/client-setup.md#client-compatibility)
 
-For Bluesky, enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). For another platform, pass its name and target when required. [See the account setup guide](./mcp-server/README.md#connect-accounts)
+**4. Try your first draft**
 
-**4. Ask for your first draft**
+> Draft a Bluesky post announcing my new project and show it to me for review
 
-> Draft a Bluesky post announcing my new project
+Approve the draft and choose a time to schedule it. The server's worker handles delivery.
 
-Current Phase opens a draft for review. In a text-only client, ask to see it in chat.
+### Try it on your computer
 
-<img src="./docs/readme/first-draft.png" width="380" alt="The first Bluesky draft in Current Phase Post Composer">
-
-**5. Schedule your first post**
-
-Start the worker in a separate terminal and leave it running.
-
-```bash
-npm run worker
-```
-
-In Post Composer, choose **Schedule**, set a future date and time, then click **Confirm**. In a text-only client, ask it to save the draft and propose tomorrow at 10 AM in your timezone. Confirm the draft and time before scheduling.
-
-Your post appears as **Scheduled** in the Publishing Calendar. The worker sends it when it’s due
-
-[Client compatibility](./docs/client-setup.md#client-compatibility) · [Docker Compose](./docs/client-setup.md#docker-compose) · [Try the widget examples](./docs/client-setup.md#try-the-widget-examples)
+Clone the repository to a folder on your computer and run `npm run setup` from that folder. Configure your assistant for stdio, then run `npm run connect`. For scheduled posts, keep `npm run worker` running. [Local client setup](./docs/client-setup.md) · [Docker Compose for stdio](./docs/client-setup.md#docker-compose)
 
 ## Tech stack
 

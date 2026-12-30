@@ -11,13 +11,13 @@
 | [Claude web](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | HTTPS with Streamable HTTP and OAuth | Supported for interactive connectors when enabled |
 | [Codex CLI and IDE](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) | Local stdio or Streamable HTTP | Use the text workflow. Widget rendering is not required |
 
-For web clients, configure the [authenticated HTTPS endpoint](../mcp-server/README.md#http-with-an-external-identity-provider). Run the account connection on the server with `CP_OIDC_SUBJECT` set to the same OAuth subject.
+For remote clients, deploy the [authenticated HTTPS endpoint](./self-hosting.md). Connect social accounts on the server under the same OAuth subject you use to sign in.
 
 ## ChatGPT
 
 **Desktop with local MCP:** run `npm run client -- config` to print the command and arguments for your installation. Add it as a STDIO server in **Settings → MCP servers**, then restart the app. Use a local session with MCP access.
 
-**Web:** set up the [authenticated HTTPS endpoint](../mcp-server/README.md#http-with-an-external-identity-provider), then follow the [ChatGPT connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt). Connect your social account on the server for the same OAuth subject. Availability depends on your plan and workspace permissions.
+**Web:** deploy your [remote MCP endpoint](./self-hosting.md), then add its HTTPS URL using the [ChatGPT connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt). Availability depends on your plan and workspace permissions.
 
 ## Claude
 
@@ -34,6 +34,8 @@ With the Codex CLI on PATH, run the following command and start a new session. I
 ```bash
 npm run client -- codex
 ```
+
+For a remote installation, add the HTTPS MCP URL to Codex and use the OAuth login for that connection. [Deploy the remote server](./self-hosting.md) · [Codex MCP settings](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ## Docker Compose
 
