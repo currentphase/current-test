@@ -1,3 +1,4 @@
+import { builtin, localIdentity } from "./oauth/owner.js";
 import { Writable } from "node:stream";
 import { createInterface } from "node:readline/promises";
 import { DeliveryError } from "@current-phase/social-connectors";
@@ -43,10 +44,10 @@ async function readCredential() {
 
 async function main() {
   const subject = process.env.CP_OIDC_SUBJECT;
-  if (process.env.CP_CONTAINER === "1" && !subject?.trim()) {
+  if (!builtin() && process.env.CP_CONTAINER === "1" && !subject?.trim()) {
     throw new AccountError("INPUT", "Pass -e CP_OIDC_SUBJECT=YOUR_USER_ID to docker compose exec");
   }
-  const owner = subject ? ownerForSubject(subject) : "local";
+  const owner = builtin() ? localIdentity().owner : subject ? ownerForSubject(subject) : "local";
   process.umask(0o077);
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "connect") {

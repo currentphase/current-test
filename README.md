@@ -97,6 +97,8 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
+**One owner, no external OAuth provider?** [Build the latest GitHub version with built-in OAuth](docs/owner-oauth.md). It includes the account cards, library search and regional Bluesky fix. The RC1 instructions below use an external OAuth provider.
+
 Run Current Phase on a Linux VPS. The server stays online when you close your laptop.
 
 > **Release candidate 0.1.0-rc.1 · Linux amd64** · [Download the Docker image](https://github.com/currentphase/current-test/releases/tag/v0.1.0-rc.1)

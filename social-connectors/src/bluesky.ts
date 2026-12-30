@@ -3,6 +3,9 @@ import { DeliveryError, type Destination, type SocialConnector } from "./contrac
 import { validateText } from "./text.js";
 import type { PlatformHttp } from "./http.js";
 
+// Bluesky hosts may include a region between the server name and host.bsky.network.
+const hostedPds = /^https:\/\/(?:[a-z0-9-]+(?:\.[a-z0-9-]+)?\.host\.bsky\.network|bsky\.social)$/;
+
 const sessionSchema = z.object({
   accessJwt: z.string().min(1),
   did: z.string().regex(/^did:(plc|web):[a-zA-Z0-9.:-]+$/),
@@ -26,7 +29,7 @@ export class BlueskyConnector implements SocialConnector {
       (service.id === "#atproto_pds" || service.id === `${session.did}#atproto_pds`),
     );
     const endpoint = pds?.serviceEndpoint;
-    if (!endpoint || !/^https:\/\/(?:[a-z0-9-]+\.host\.bsky\.network|bsky\.social)$/.test(endpoint)) {
+    if (!endpoint || !hostedPds.test(endpoint)) {
       throw new DeliveryError("UNSUPPORTED_PDS", false);
     }
     return { ...session, endpoint };

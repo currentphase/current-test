@@ -45,6 +45,29 @@ test("Bluesky uses the verified PDS and stable DID for publication", async () =>
   await assert.rejects(connector.publish(account, "Hello"), { code: "UNSUPPORTED_PDS", uncertain: false });
 });
 
+test("Bluesky connects and publishes through regional hosts only under the trusted suffix", async () => {
+  const did = "did:plc:example";
+  const regional = "https://example.us-west.host.bsky.network";
+  const service = { id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: regional };
+  const writes = [];
+  const connector = new BlueskyConnector(new PlatformHttp(async url => {
+    if (url === "https://bsky.social/xrpc/com.atproto.server.createSession") {
+      return Response.json({ did, handle: "example.bsky.social", accessJwt: "fixture", didDoc: { service: [service] } });
+    }
+    writes.push(url);
+    return Response.json({ uri: `at://${did}/app.bsky.feed.post/abc` });
+  }));
+  const account = await connector.connect("example.bsky.social", "fixture");
+  await connector.publish(account, "Hello");
+  for (const invalid of [regional + ".invalid", regional + "@example.org", regional + "/path",
+    regional + ":8080", regional.replace("https:", "http:"), "https://a.b.c.host.bsky.network"]) {
+    service.serviceEndpoint = invalid;
+    await assert.rejects(connector.connect("example.bsky.social", "fixture"), { code: "UNSUPPORTED_PDS" });
+    await assert.rejects(connector.publish(account, "Hello"), { code: "UNSUPPORTED_PDS" });
+  }
+  assert.deepEqual(writes, [regional + "/xrpc/com.atproto.repo.createRecord"]);
+});
+
 test("Discord disables mentions and skips a moved webhook", async () => {
   const url = "https://discord.com/api/webhooks/123/fixture";
   const webhook = { type: 1, name: "News", guild_id: "1", channel_id: "2" };
