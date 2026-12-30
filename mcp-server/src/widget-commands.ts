@@ -1,0 +1,41 @@
+export const instructions = [
+  "When the user asks to see social accounts, call open_current_phase_workspace. Use list_accounts only for internal ID lookup.",
+  "For a new post, preview or draft, stage the requested text with open_post_composer. Use the connected account ID for the requested platform. Ask which account if ambiguous.",
+  "For saved drafts or history use open_content_library. For a text search use search_publications with query. For images use open_media_library. For the schedule use open_publication_calendar.",
+  "For preflight checks use validate_publications with unsaved content or up to 20 saved post IDs. Find saved draft IDs with list_posts if needed. For delivery status and published links use open_publication_delivery. To see successful posts use status=published.",
+  "Show the requested widget directly. In text-only clients summarize its result. Do not save, schedule or publish based on a preview request.",
+  "Only queue a reviewed revision after the user explicitly confirms the content, destination and timing. Queued does not mean delivered.",
+].join(" ");
+
+const labels = {
+  list_accounts: ["Checking accounts…", "Accounts checked"],
+  list_posts: ["Finding posts…", "Posts retrieved"],
+  validate_post: ["Checking post limits…", "Post checked"],
+  create_post: ["Saving draft…", "Draft saved"],
+  edit_draft: ["Updating draft…", "Draft updated"],
+  delete_draft: ["Deleting draft…", "Draft deleted"],
+  publish_post: ["Queuing post…", "Post queued"],
+  schedule_post: ["Scheduling post…", "Post scheduled"],
+  cancel_scheduled_post: ["Canceling schedule…", "Post returned to drafts"],
+  open_current_phase_workspace: ["Opening accounts…", "Accounts ready"],
+  open_post_composer: ["Opening post composer…", "Post composer ready"],
+  open_content_library: ["Opening content library…", "Content library ready"],
+  search_publications: ["Searching posts…", "Search complete"],
+  open_post_library: ["Opening post library…", "Post library ready"],
+  open_media_library: ["Opening media library…", "Media library ready"],
+  open_publication_calendar: ["Opening calendar…", "Calendar ready"],
+  open_publication_delivery: ["Checking delivery…", "Delivery report ready"],
+  validate_publications: ["Checking posts…", "Quality check complete"],
+} as const;
+
+export type Command = keyof typeof labels;
+
+export function commandMetadata(name: Command, resourceUri?: string) {
+  const [invoking, invoked] = labels[name];
+  return {
+    "openai/toolInvocation/invoking": invoking,
+    "openai/toolInvocation/invoked": invoked,
+    "openai/widgetAccessible": true,
+    ...(resourceUri && { ui: { resourceUri }, "openai/outputTemplate": resourceUri }),
+  };
+}

@@ -1,7 +1,8 @@
+import { instructions, commandMetadata, type Command } from "./widget-commands.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { DeliveryError, platforms, validateContent } from "@current-phase/social-connectors";
+import { DeliveryError, capabilities, platforms, validateContent } from "@current-phase/social-connectors";
 import { ComposerError, composerResource } from "@current-phase/post-composer";
 import { CalendarError, calendarResource } from "@current-phase/publishing-calendar";
 import { libraryResource, postStatuses } from "@current-phase/post-library";
@@ -48,7 +49,7 @@ function result(action: (metadata: Record<string, unknown>) => Record<string, un
 }
 
 export function createServer(service: PublishingService, media: { list(query: MediaQuery): ReturnType<MediaLibrary["list"]> }) {
-  const server = new McpServer({ name: "current-phase-community", version: "0.1.0" });
+  const server = new McpServer({ name: "current-phase-community", version: "0.1.0" }, { instructions });
 
   server.registerResource("quality-check", qualityResource.uri, {
     title: "Current Phase Quality Check",
@@ -56,7 +57,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...qualityResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
   server.registerTool("validate_publications", {
@@ -69,7 +70,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }).refine(input => input.content ? !input.post_ids : !!input.post_ids && !input.account_id && !input.publish_at,
       "Provide either unsaved content or saved post IDs"),
     annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: { ui: { resourceUri: qualityResource.uri }, "openai/outputTemplate": qualityResource.uri, "openai/widgetAccessible": true },
+    _meta: commandMetadata("validate_publications", qualityResource.uri),
   }, input => result(() => service.validatePublications(input)));
 
   server.registerResource("media-library", mediaResource.uri, {
@@ -78,7 +79,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...mediaResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
   server.registerTool("open_media_library", {
@@ -89,7 +90,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
       before: cursor, limit: z.int().min(1).max(12).default(8),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: { ui: { resourceUri: mediaResource.uri }, "openai/outputTemplate": mediaResource.uri, "openai/widgetAccessible": true },
+    _meta: commandMetadata("open_media_library", mediaResource.uri),
   }, input => result(metadata => {
     const { thumbnails, ...page } = media.list({ ...input, thumbnails: true });
     metadata.thumbnails = thumbnails;
@@ -102,11 +103,11 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...composerResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
   server.registerTool("open_post_composer", {
-    description: "Open a text editor for a new post or a saved draft. Optional content is staged without saving. Use text_only to read a saved post instead.",
+    description: "Open the interactive composer with a native preview when asked to draft, compare or preview a post. Optional content is staged without saving. Use text_only to read a saved post instead.",
     inputSchema: z.strictObject({
       account_id: z.uuid().optional(),
       post_id: z.uuid().optional(),
@@ -114,10 +115,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
       text_only: z.literal(true).optional(),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: {
-      ui: { resourceUri: composerResource.uri },
-      "openai/outputTemplate": composerResource.uri,
-    },
+    _meta: commandMetadata("open_post_composer", composerResource.uri),
   }, input => result(() => {
     if (input.text_only) {
       if (!input.post_id || input.content || input.account_id) {
@@ -130,7 +128,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }));
 
   function register<T extends z.ZodObject>(
-    name: string,
+    name: Command,
     description: string,
     inputSchema: T,
     action: (input: z.infer<T>) => Record<string, unknown>,
@@ -139,7 +137,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     server.registerTool(name, {
       description,
       inputSchema: inputSchema as z.ZodObject,
-      _meta: { "openai/widgetAccessible": true },
+      _meta: commandMetadata(name),
       annotations: {
         readOnlyHint: readOnly,
         destructiveHint: name === "delete_draft" || name === "edit_draft",
@@ -148,9 +146,19 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }, input => result(() => action(input as z.infer<T>)));
   }
 
-  register("list_accounts", "List connected destinations and their IDs", z.strictObject({}),
+  server.registerTool("open_current_phase_workspace", {
+    description: "Show my connected social accounts as cards. Select an account to see its posts. No credentials are returned.",
+    inputSchema: z.strictObject({}),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    _meta: commandMetadata("open_current_phase_workspace", libraryResource.uri),
+  }, () => result(() => ({
+    view: "accounts", accounts: service.listAccounts(),
+    platforms: platforms.map(id => ({ id, name: capabilities[id].name })),
+  })));
+
+  register("list_accounts", "Internal destination ID lookup. To show accounts use open_current_phase_workspace", z.strictObject({}),
     () => ({ accounts: service.listAccounts() }), true);
-  register("list_posts", "Read drafts and publication history, newest first", z.strictObject({
+  register("list_posts", "Internal post lookup, newest first. To show drafts and history use open_post_library", z.strictObject({
     ...page,
     before: cursor,
     status: z.enum(postStatuses).optional(),
@@ -161,29 +169,39 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...libraryResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
+  const libraryFilters = {
+    ...page, before: cursor, platform: z.enum(platforms).optional(), status: z.enum(postStatuses).optional(),
+  };
+  const search = z.string().trim().min(1).max(160);
+  const readOnly = { readOnlyHint: true, openWorldHint: false };
   server.registerTool("open_post_library", {
-    description: "Browse saved drafts and publication history. Filter by platform, account, status or a text fragment in the title or body.",
-    inputSchema: z.strictObject({
-      ...page, before: cursor, search: z.string().trim().max(160).optional(),
-      platform: z.enum(platforms).optional(), status: z.enum(postStatuses).optional(),
-    }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: {
-      ui: { resourceUri: libraryResource.uri },
-      "openai/outputTemplate": libraryResource.uri,
-      "openai/widgetAccessible": true,
-    },
+    description: "Load or paginate the post library using its existing search and filters.",
+    inputSchema: z.strictObject({ ...libraryFilters, search: z.string().trim().max(160).optional() }),
+    annotations: readOnly,
+    _meta: commandMetadata("open_post_library", libraryResource.uri),
   }, input => result(() => service.openLibrary(input)));
+
+  for (const name of ["open_content_library", "search_publications"] as const) {
+    server.registerTool(name, {
+      description: name === "open_content_library"
+        ? "Show saved posts and history. Use status=draft for drafts. Filter by platform or account."
+        : "Show posts matching a word or phrase in their title or body. Pass the text in query.",
+      inputSchema: z.strictObject({ ...libraryFilters, query: name === "search_publications" ? search : search.optional() }),
+      annotations: readOnly,
+      _meta: commandMetadata(name, libraryResource.uri),
+    }, ({ query, ...filters }) => result(() => service.openLibrary({ ...filters, search: query })));
+  }
+
   server.registerResource("publication-calendar", calendarResource.uri, {
     title: "Current Phase Publishing Calendar",
     mimeType: calendarResource.mimeType,
   }, () => ({
     contents: [{
       ...calendarResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
   server.registerTool("open_publication_calendar", {
@@ -193,11 +211,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
       summary_only: z.boolean().optional(),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: {
-      ui: { resourceUri: calendarResource.uri },
-      "openai/outputTemplate": calendarResource.uri,
-      "openai/widgetAccessible": true,
-    },
+    _meta: commandMetadata("open_publication_calendar", calendarResource.uri),
   }, input => result(() => service.openCalendar(input)));
   server.registerResource("delivery-report", deliveryResource.uri, {
     title: "Current Phase Delivery Report",
@@ -205,7 +219,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...deliveryResource,
-      _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
   server.registerTool("open_publication_delivery", {
@@ -215,7 +229,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }).refine(input => !input.post_id || (!input.account_id && !input.status && !input.before),
       "Use only post_id when opening a single post"),
     annotations: { readOnlyHint: true, openWorldHint: false },
-    _meta: { ui: { resourceUri: deliveryResource.uri }, "openai/outputTemplate": deliveryResource.uri, "openai/widgetAccessible": true },
+    _meta: commandMetadata("open_publication_delivery", deliveryResource.uri),
   }, input => result(() => service.openDelivery(input)));
   register("validate_post", "Check text length and formatting limits without saving a draft",
     content, input => ({ valid: true, ...validateContent(input) }), true);

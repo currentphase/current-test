@@ -6,18 +6,18 @@
 }
 :root {
   color-scheme: dark;
-  color: #f5f6fa;
+  color: #f5f5f5;
   background: #0b0b0b;
-  font: 14px/1.45 Onest, system-ui, sans-serif;
-  --surface: #18191c;
-  --border: #343840;
-  --muted: #aab6c6;
-  --accent: #73b5ff;
+  font: 16px/24px Onest, system-ui, sans-serif;
+  --surface: #252525;
+  --border: #373737;
+  --muted: #bcbab4;
+  --accent: #80baff;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
-main { max-width: 860px; padding: clamp(14px, 3.8vw, 27px); margin: auto; }
+body { margin: 0; padding: clamp(8px, 2vw, 24px); }
+main { max-width: 1170px; background: #1c1c1c; border-radius: 24px; padding: clamp(12px, 3vw, 24px); margin: auto; }
 h1, h2, p { margin: 0; overflow-wrap: anywhere; }
 h1 { margin: 12px 0 16px; font-size: clamp(22px, 5vw, 28px); line-height: 1.2; }
 h2 { font-size: 19px; }
@@ -27,7 +27,7 @@ h2 { font-size: 19px; }
 .filters { flex-wrap: wrap; }
 button, select, input {
   font: inherit; color: inherit; min-height: 42px; min-width: 0; max-width: 100%;
-  border: 1px solid var(--border); background: var(--surface); border-radius: 9px; padding: 6px 10px;
+  border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 6px 10px;
 }
 button, select { cursor: pointer; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -49,3 +49,34 @@ button:disabled { opacity: .6; cursor: default; }
 #detail-meta, #receipt { margin-top: 6px; color: var(--muted); font-size: 13px; }
 #body { white-space: pre-wrap; }
 #link { color: var(--accent); }
+
+#submit { background: linear-gradient(110deg,#5262f4,#2d79de 55%,#0089c8); color: white; font-weight: 650; padding-inline: 16px; }
+.brand { letter-spacing: -.03em; }
+button:hover:not(:disabled) { filter: brightness(1.09); }
+@media (max-width: 460px) { :root { font-size: 14px; } }
+body:has(#workspace:not([hidden])) { padding: 0; }
+main:has(#workspace:not([hidden])) { background: #0b0b0b; padding: clamp(18px, 4vw, 30px); }
+.workspace-heading h2 { letter-spacing: -.055em; }
+.workspace-account { border: 0; }
+#all-accounts { margin-top: 16px; }
+.entry-meta [data-platform] { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.entry-meta { align-items: center; }
+.entry-status { flex: none; }
+.workspace-card { padding-top: 24px; }
+.workspace-card h2 { font-size: clamp(26px, 4.5vw, 36px); max-width: none; line-height: 1.12; }
+.workspace-card p { color: #fff; max-width: 52ch; }
+.workspace-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 7px; }
+.workspace-heading h2 { margin: 0; }
+.workspace-status { display: inline-flex; gap: 5px; align-items: center; padding: 5px 9px; border-radius: 999px; background: #e5f9ec; color: #165c37; font-size: 11px; font-weight: 650; }
+.workspace-status::before { content: ''; width: 7px; height: 7px; background: #2ba369; border-radius: 50%; }
+.workspace-accounts { list-style: none; padding: 0; margin: 19px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.workspace-accounts:empty { display: none; }
+.workspace-account { display: flex; width: 100%; text-align: left; gap: 12px; align-items: center; min-width: 0; min-height: 66px; padding: 10px 12px; border-radius: 15px; background: #f5f9ff; color: #172f51; }
+.workspace-accounts li { min-width: 0; display: flex; }
+.workspace-identity { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.workspace-chevron { width: 8px; height: 8px; flex: 0 0 8px; border-top: 2px solid #6c85a8; border-right: 2px solid #6c85a8; transform: rotate(45deg); margin-right: 3px; }
+.workspace-account { transition: background .16s ease, box-shadow .16s ease; }
+.workspace-account:hover { background: #e3efff; }
+.workspace-account:active { background: #d3e6ff; }
+.workspace-account strong { font-size: 13px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+.workspace-account small { color: #536782; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }

@@ -43,16 +43,36 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 15);
+  assert.equal(tools.length, 18);
+  assert.match(client.getInstructions(), /open_current_phase_workspace/);
+  for (const tool of tools) {
+    for (const stage of ["invoking", "invoked"]) {
+      const label = tool._meta["openai/toolInvocation/" + stage];
+      assert.ok(label && label.length <= 64, tool.name);
+    }
+    if (tool.name.startsWith("open_") || ["search_publications", "validate_publications"].includes(tool.name)) {
+      const uri = tool._meta.ui.resourceUri;
+      assert.equal(tool._meta["openai/outputTemplate"], uri);
+      assert.match((await client.readResource({ uri })).contents[0].text, /<html/);
+    }
+  }
   const uri = tools.find(tool => tool.name === "open_post_composer")._meta.ui.resourceUri;
   const [widget] = (await client.readResource({ uri })).contents;
   assert.equal(widget.mimeType, "text/html;profile=mcp-app");
   assert.match(widget.text, /Current Phase · Post composer/);
   const call = (name, args) => client.callTool({ name, arguments: args });
   const accounts = (await call("list_accounts", {})).structuredContent.accounts;
+  const workspace = (await call("open_current_phase_workspace", {})).structuredContent;
+  assert.equal(workspace.view, "accounts");
+  assert.deepEqual(workspace.accounts, accounts);
+  assert.equal(workspace.platforms.length, 12);
   assert.equal(accounts[0].id, draft.account_id);
   assert.doesNotMatch(JSON.stringify(accounts), /fixture-secret/);
   const { post } = (await call("create_post", draft)).structuredContent;
+  const saved = await call("open_content_library", { status: "draft" });
+  assert.equal(saved.structuredContent.posts[0].id, post.id);
+  const matches = await call("search_publications", { query: post.content.text.slice(0, 10) });
+  assert.equal(matches.structuredContent.posts[0].id, post.id);
   const deliveryUri = tools.find(tool => tool.name === "open_publication_delivery")._meta.ui.resourceUri;
   assert.match((await client.readResource({ uri: deliveryUri })).contents[0].text, /Delivery report/);
   const draftReceipt = (await call("open_publication_delivery", { post_id: post.id })).structuredContent;
@@ -62,7 +82,7 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   const check = (await call("validate_publications", { post_ids: [post.id] })).structuredContent.reports[0];
   assert.equal(check.ready, true);
   assert.equal(check.text.count, 5);
-  const checkUri = tools.find(tool => tool.name === "validate_publications")._meta.ui.resourceUri;
+  const checkUri = tools.find(tool => ["search_publications", "validate_publications"].includes(tool.name))._meta.ui.resourceUri;
   assert.match((await client.readResource({ uri: checkUri })).contents[0].text, /Quality Check/);
   const invalid = (await call("validate_publications", {
     account_id: draft.account_id, content: { platform: "ghost", text: "" }, publish_at: "2000-01-01T00:00:00Z",

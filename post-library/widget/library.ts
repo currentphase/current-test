@@ -62,6 +62,8 @@ function buttonRow(post: Entry) {
   state.className = "entry-status";
   state.dataset.status = post.status;
   state.textContent = statusLabel(post.status);
+  name.dataset.platform = post.content.platform;
+  name.prepend(platformIcon());
   meta.append(name, state);
 
   const text = document.createElement("span");
@@ -180,7 +182,73 @@ element("back").onclick = () => {
     .find(button => button.dataset.post === lastOpened)?.focus();
 };
 
+interface Workspace extends Pick<Page, "accounts" | "platforms"> {
+  view: "accounts";
+}
+
+function platformIcon() {
+  const icon = document.createElement("span");
+  icon.className = "platform-icon";
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+function showWorkspace(data: Workspace) {
+  listRequest++;
+  detailRequest++;
+  library.hidden = detail.hidden = element("title").hidden = element("all-accounts").hidden = true;
+  element("workspace").hidden = false;
+  feedback.textContent = "";
+  const count = data.accounts.length;
+  element("count").hidden = !count;
+  element("count").textContent = count + " connected";
+  element("hint").textContent = count ? "Select an account to see its posts" :
+    "No accounts yet. Connect your first account on the server, then reopen this view";
+  const networks = new Map(data.platforms.map(platform => [platform.id, platform.name]));
+  const rows = data.accounts.map(account => {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.className = "workspace-account";
+    button.dataset.platform = account.platform;
+    const identity = document.createElement("span");
+    identity.className = "workspace-identity";
+    const name = document.createElement("strong");
+    name.textContent = account.name;
+    const platform = document.createElement("small");
+    platform.textContent = networks.get(account.platform) ?? account.platform;
+    identity.append(name, platform);
+    const arrow = document.createElement("span");
+    arrow.className = "workspace-chevron";
+    button.append(platformIcon(), identity, arrow);
+    button.onclick = async () => {
+      const id = ++listRequest;
+      feedback.textContent = "Loading posts…";
+      try {
+        const result = await app.callServerTool({ name: "open_post_library", arguments: { account_id: account.id } });
+        if (id !== listRequest) return;
+        const page = result.structuredContent as unknown as Page;
+        if (result.isError || !page?.posts || page.filters.account_id !== account.id) throw new Error("Missing page");
+        renderPage(page, false);
+        element("workspace").hidden = true;
+        element("title").hidden = element("all-accounts").hidden = library.hidden = false;
+        element("all-accounts").onclick = () => showWorkspace(data);
+        element("all-accounts").focus();
+      } catch {
+        if (id === listRequest) feedback.textContent = "Unable to load posts. Try again";
+      }
+    };
+    row.append(button);
+    return row;
+  });
+  element("destinations").replaceChildren(...rows);
+}
+
 app.ontoolresult = result => {
+  if (!result.isError && result.structuredContent?.view === "accounts") {
+    return showWorkspace(result.structuredContent as unknown as Workspace);
+  }
+  element("workspace").hidden = element("all-accounts").hidden = true;
+  element("title").hidden = false;
   const page = result.structuredContent as unknown as Page | undefined;
   if (result.isError || !page?.posts) {
     feedback.textContent = "Unable to open the library";

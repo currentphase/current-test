@@ -55,12 +55,14 @@ To replace a credential, pipe the new value to `node dist/accounts.js reconnect 
 
 | Permission | Tools |
 | --- | --- |
-| `mcp:read` | `list_accounts`, `list_posts`, `open_post_library`, `open_media_library`, `open_post_composer`, `open_publication_calendar`, `open_publication_delivery`, `validate_publications` |
+| `mcp:read` | `open_current_phase_workspace`, `list_accounts`, `list_posts`, `open_content_library`, `search_publications`, `open_post_library`, `open_media_library`, `open_post_composer`, `open_publication_calendar`, `open_publication_delivery`, `validate_publications` |
 | `mcp:write` | `create_post`, `edit_draft`, `delete_draft`, `cancel_scheduled_post` |
 | `mcp:publish` | `publish_post`, `schedule_post` |
 | Any authenticated client | `validate_post` |
 
 For interactive editing use [Post Composer](../post-composer/README.md) in an MCP Apps host. The following tools also work with text-only clients.
+
+Ask “Show my connected accounts” to open `open_current_phase_workspace`. Select a card to browse that account’s posts. In a text-only client, use the returned account names and platforms.
 
 1. Select an account with `list_accounts`. Call `create_post` with its `account_id`, a unique `idempotency_key` and `content` such as `{"platform":"bluesky","text":"Hello from Current Phase"}`. Reuse the key when retrying the same request.
 2. Review the returned post. Use its `id` as `post_id` and its latest `revision` as `expected_revision` for subsequent changes. An edit takes a replacement `content` object. Deletion requires `confirm_delete: true`.
