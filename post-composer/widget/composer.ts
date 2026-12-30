@@ -138,10 +138,11 @@ function showReceipt(post: DeliveryPost) {
   const destination = state.accounts.find(item => item.id === post.account_id);
   const card = renderEntry(deliveryEntry(post), post, destination?.name, async url => {
     if ((await app.openLink({ url })).isError) throw new Error("Cannot open link");
-  }, feedback);
+  }, feedback, element<HTMLButtonElement>("refresh-delivery"));
   element("entries").replaceChildren(card);
   element("status").textContent = outcomes[post.status].label;
-  editor.hidden = comparison.hidden = true;
+  comparison.hidden = true;
+  closeQualityCheck();
   receipt.hidden = false;
   message("");
   updates.track(post.status);
@@ -152,7 +153,7 @@ async function refreshDelivery() {
   updates.cancel();
   const current = ++receiptRequest;
   try {
-    const result = await app.callServerTool({ name: "open_publication_delivery", arguments: { post_id: receiptId } });
+    const result = await app.callServerTool({ name: "get_publication_delivery", arguments: { post_id: receiptId } });
     if (current !== receiptRequest) return;
     const post = result.structuredContent?.post as DeliveryPost | undefined;
     if (result.isError || !post || post.id !== receiptId) throw new Error("Missing delivery");
@@ -161,7 +162,7 @@ async function refreshDelivery() {
     if (current === receiptRequest) message("Unable to refresh delivery. Try again", true);
   }
 }
-element("refresh-delivery").onclick = () => void refreshDelivery();
+element("refresh-delivery").onclick = () => { updates.reset(); void refreshDelivery(); };
 
 function closeQualityCheck() {
   checkRequest++;

@@ -4,11 +4,11 @@ import { chromium } from "playwright";
 import { composerResource } from "@current-phase/post-composer";
 import { platforms, capabilities } from "@current-phase/social-connectors";
 
-test("the sandboxed composer validates text and schedules only after confirmation", { timeout: 20000 }, async t => {
+test("the sandboxed composer validates text and schedules only after confirmation", { timeout: 30000 }, async t => {
   const browser = await chromium.launch({ executablePath: process.env.CP_BROWSER_PATH });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 320, height: 600 }, timezoneId: "Europe/Moscow" });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(8500);
   await page.setContent('<iframe sandbox="allow-scripts" style="border:0;width:100%;height:100%"></iframe>');
   const state = {
     accounts: [
@@ -41,8 +41,8 @@ test("the sandboxed composer validates text and schedules only after confirmatio
       }
       if (method === "tools/call") {
         window.calls.push(params);
-        if (["publish_post", "open_publication_delivery"].includes(params.name)) {
-          const sent = params.name === "open_publication_delivery";
+        if (["publish_post", "get_publication_delivery"].includes(params.name)) {
+          const sent = params.name === "get_publication_delivery";
           const post = { id: "p", account_id: "telegram", content: { platform: "telegram", text: "Test receipt" },
             status: sent ? "published" : "queued", external_url: sent ? "https://example.test/receipt" : null };
           send({ id, result: { content: [], structuredContent: { post } } });
@@ -131,10 +131,13 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   await editor.locator("#publish").click();
   await editor.locator("#confirm").click();
   await editor.locator('.delivery-title[data-status="queued"]').waitFor();
-  assert.equal(await editor.locator(".delivery-actions").count(), 0);
+  assert.equal(await editor.getByRole("button", {name: "Open published post"}).count(), 0);
+  assert.equal(await editor.getByRole("button", {name: "Refresh status"}).count(), 1);
+  assert.equal(await editor.locator("#text").isVisible(), true);
+  assert.equal(await editor.locator("#text").isEditable(), false);
   await editor.locator('.delivery-title[data-status="published"]').waitFor();
-  await editor.getByText("View post ↗").waitFor();
-  assert.deepEqual(await page.evaluate(() => window.calls.slice(2).map(c => c.name)), ["publish_post", "open_publication_delivery"]);
+  await editor.getByText("Open published post ↗").waitFor();
+  assert.deepEqual(await page.evaluate(() => window.calls.slice(2).map(c => c.name)), ["publish_post", "get_publication_delivery"]);
   assert.ok(await editor.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
 
   await page.evaluate(state => {

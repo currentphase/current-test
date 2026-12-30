@@ -95,6 +95,9 @@ function renderPage(page: Page, append: boolean) {
     accounts.value = query.account_id ?? "";
     platforms.value = query.platform ?? "";
     status.value = query.status ?? "";
+    const count = [platforms, accounts, status].filter(field => field.value).length;
+    element("filter-count").textContent = count ? " " + count : "";
+    element("filter-toggle").classList.toggle("filtered", count > 0);
     posts.replaceChildren();
   }
   const visible = new Set(Array.from(posts.querySelectorAll<HTMLButtonElement>(".entry"), item => item.dataset.post));
@@ -141,7 +144,7 @@ async function openPost(postId: string) {
   link.hidden = true;
   feedback.textContent = "Opening post…";
   try {
-    const result = await app.callServerTool({ name: "open_publication_delivery", arguments: { post_id: postId } });
+    const result = await app.callServerTool({ name: "get_publication_delivery", arguments: { post_id: postId } });
     if (id !== detailRequest) return;
     const post = result.structuredContent?.post as LibraryPost | undefined;
     if (result.isError || !post || post.id !== postId) throw new Error("Missing post");
@@ -167,6 +170,14 @@ async function openPost(postId: string) {
   }
 }
 
+  element("filter-toggle").onclick=()=>{
+    element("filter-fields").hidden=!element("filter-fields").hidden;
+    element("filter-toggle").setAttribute("aria-expanded",String(!element("filter-fields").hidden));
+  };
+element("reset-filters").onclick = () => {
+  platforms.value = accounts.value = status.value = search.value = "";
+  void load();
+};
 element("submit").onclick = () => void load();
 search.onkeydown = event => {
   if (event.key === "Enter") void load();
@@ -184,6 +195,7 @@ element("back").onclick = () => {
 
 interface Workspace extends Pick<Page, "accounts" | "platforms"> {
   view: "accounts";
+  intent?: string;
 }
 
 function platformIcon() {
@@ -194,6 +206,18 @@ function platformIcon() {
 }
 
 function showWorkspace(data: Workspace) {
+  element("connect-help").hidden = data.intent !== "connect" && data.accounts.length > 0;
+  element("workspace-refresh").onclick = async () => {
+    const id = ++listRequest;
+    try {
+      const result = await app.callServerTool({name: "open_current_phase_workspace", arguments: {intent:"refresh"}});
+      if (id !== listRequest) return;
+      if (result.isError || result.structuredContent?.view !== "accounts") throw new Error("Missing accounts");
+      showWorkspace(result.structuredContent as unknown as Workspace);
+    } catch {
+      if (id === listRequest) feedback.textContent = "Unable to refresh accounts";
+    }
+  };
   listRequest++;
   detailRequest++;
   library.hidden = detail.hidden = element("title").hidden = element("all-accounts").hidden = true;

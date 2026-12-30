@@ -61,6 +61,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }],
   }));
   server.registerTool("validate_publications", {
+    title: "Quality Check",
     description: "Run technical checks without saving or publishing. Provide unsaved content with a destination or up to 20 saved post IDs.",
     inputSchema: z.strictObject({
       post_ids: z.array(z.uuid()).min(1).max(20).optional(),
@@ -83,6 +84,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }],
   }));
   server.registerTool("open_media_library", {
+    title: "Media library",
     description: "Browse imported images by file name and format. The interface shows thumbnails and image metadata.",
     inputSchema: z.strictObject({
       search: z.string().trim().max(160).optional(),
@@ -107,6 +109,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }],
   }));
   server.registerTool("open_post_composer", {
+    title: "Current Phase post composer",
     description: "Open the interactive composer with a native preview when asked to draft, compare or preview a post. Optional content is staged without saving. Use text_only to read a saved post instead.",
     inputSchema: z.strictObject({
       account_id: z.uuid().optional(),
@@ -148,15 +151,17 @@ export function createServer(service: PublishingService, media: { list(query: Me
     }, input => result(() => action(input as z.infer<T>)));
   }
 
+  const destinations = () => ({
+    accounts: service.listAccounts(),
+    platforms: platforms.map(id => ({ id, name: capabilities[id].name })),
+  });
   server.registerTool("open_current_phase_workspace", {
-    description: "Show my connected social accounts as cards. Select an account to see its posts. No credentials are returned.",
-    inputSchema: z.strictObject({}),
+    title: "Open Current Phase",
+    description: "Show accounts on explicit request. Pass intent launch for the first explicit launch, accounts to see accounts, connect for account setup, or refresh from the widget.",
+    inputSchema: z.strictObject({intent: z.enum(["launch","accounts","connect","refresh"]).optional()}),
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: commandMetadata("open_current_phase_workspace", libraryResource.uri),
-  }, () => result(() => ({
-    view: "accounts", accounts: service.listAccounts(),
-    platforms: platforms.map(id => ({ id, name: capabilities[id].name })),
-  })));
+  }, input => result(() => ({view: "accounts", intent: input.intent ?? "accounts", ...destinations()})));
 
   register("list_accounts", "Internal destination ID lookup. To show accounts use open_current_phase_workspace", z.strictObject({}),
     () => ({ accounts: service.listAccounts() }), true);
@@ -206,14 +211,22 @@ export function createServer(service: PublishingService, media: { list(query: Me
       _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
-  server.registerTool("open_publication_calendar", {
-    description: "Open the publishing calendar for the current month or an explicit range. Returns scheduled posts and delivery history. Use next_after to continue reading a range.",
-    inputSchema: z.strictObject({
+  const openCalendarInput = z.strictObject({
       ...page, after: cursor, from: date.optional(), until: date.optional(),
       summary_only: z.boolean().optional(),
-    }),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    });
+  server.registerTool("open_publication_calendar", {
+    title: "Publication calendar",
+    description: "Open this interactive calendar for scheduling, publication dates or times, planning or a week overview. Use from and until for a specific range.",
+    inputSchema: openCalendarInput,
+    annotations: readOnly,
     _meta: commandMetadata("open_publication_calendar", calendarResource.uri),
+  }, input => result(() => service.openCalendar(input)));
+  server.registerTool("update_publication_calendar", {
+    description: "Refresh the publication calendar inside the existing widget",
+    inputSchema: openCalendarInput,
+    annotations: readOnly,
+    _meta: {...commandMetadata("update_publication_calendar"), ui: {visibility: ["app"]}, "openai/visibility": "private"},
   }, input => result(() => service.openCalendar(input)));
   server.registerResource("delivery-report", deliveryResource.uri, {
     title: "Current Phase Delivery Report",
@@ -224,14 +237,22 @@ export function createServer(service: PublishingService, media: { list(query: Me
       _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
     }],
   }));
-  server.registerTool("open_publication_delivery", {
-    description: "Open the delivery report for one post or browse submitted posts by account and delivery status",
-    inputSchema: z.strictObject({
+  const openDeliveryInput = z.strictObject({
       ...page, post_id: z.uuid().optional(), status: z.enum(deliveryStatuses).optional(), before: cursor,
     }).refine(input => !input.post_id || (!input.account_id && !input.status && !input.before),
-      "Use only post_id when opening a single post"),
-    annotations: { readOnlyHint: true, openWorldHint: false },
+      "Use only post_id when opening a single post");
+  server.registerTool("open_publication_delivery", {
+    title: "Publication delivery",
+    description: "Open delivery receipts, direct post links and failures. Pass post_id for a particular post or status for a filtered report.",
+    inputSchema: openDeliveryInput,
+    annotations: readOnly,
     _meta: commandMetadata("open_publication_delivery", deliveryResource.uri),
+  }, input => result(() => service.openDelivery(input)));
+  server.registerTool("get_publication_delivery", {
+    description: "Refresh the publication delivery inside the existing widget",
+    inputSchema: openDeliveryInput,
+    annotations: readOnly,
+    _meta: {...commandMetadata("get_publication_delivery"), ui: {visibility: ["app"]}, "openai/visibility": "private"},
   }, input => result(() => service.openDelivery(input)));
   register("validate_post", "Check text length and formatting limits without saving a draft",
     content, input => ({ valid: true, ...validateContent(input) }), true);

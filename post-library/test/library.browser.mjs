@@ -37,7 +37,7 @@ test("the mobile library searches, paginates and opens full post details", { tim
         window.calls.push(params);
         const args = params.arguments;
         const second = { ...entry, id: "two", content: { ...entry.content, text: "Second draft" } };
-        const data = params.name === "open_publication_delivery" ? {
+        const data = params.name === "get_publication_delivery" ? {
           post: { ...second, content: { ...second.content, text: "<strong>Full draft</strong>" } },
         } : args.before ? { ...state, posts: [second], next_before: null }
           : { ...state, filters: args, posts: [entry] };
@@ -50,6 +50,7 @@ test("the mobile library searches, paginates and opens full post details", { tim
   const library = page.frameLocator("iframe");
   await library.locator("#search").fill("draft");
   await library.locator("#search").press("Enter");
+  await library.locator("#filter-toggle").click();
   await library.locator("#platform").selectOption("bluesky");
   await library.locator("#more").click();
   await library.locator('[data-post="two"]').click();
@@ -63,14 +64,21 @@ test("the mobile library searches, paginates and opens full post details", { tim
   const pagination = calls.find(call => call.arguments.before);
   assert.equal(pagination.arguments.search, "draft");
   assert.equal(pagination.arguments.platform, "bluesky");
-  assert.equal(calls.at(-1).name, "open_publication_delivery");
+  assert.equal(calls.at(-1).name, "get_publication_delivery");
   assert.equal(calls.at(-1).arguments.post_id, "two");
 
+  await page.evaluate(() => document.querySelector("iframe").contentWindow.postMessage({
+    jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: {
+      view:"accounts", intent:"launch", accounts:[], platforms:[{id:"bluesky", name:"Bluesky"}],
+    }},
+  }, "*"));
+  await library.locator("#connect-help").waitFor();
   await page.evaluate(() => window.showAccounts([]));
   await library.locator("#hint").filter({ hasText: "No accounts" }).waitFor();
   await page.evaluate(() => window.showAccounts([{ id: "a", name: "<b>News</b>", platform: "bluesky" }]));
   const card = library.locator(".workspace-account");
   await card.waitFor();
+  assert.equal(await library.locator("#connect-help").isVisible(), false);
   assert.equal(await card.locator("strong").textContent(), "<b>News</b>");
   assert.match(await card.locator(".platform-icon").evaluate(el => getComputedStyle(el, "::before").maskImage), /data:image/);
   await card.click();
@@ -81,5 +89,6 @@ test("the mobile library searches, paginates and opens full post details", { tim
   assert.deepEqual(selected.arguments, { account_id: "a" });
   await library.locator("#all-accounts").click();
   await card.waitFor();
+  assert.equal(await library.locator("#connect-help").isVisible(), false);
   assert.ok(await library.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
 });

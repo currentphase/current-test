@@ -62,6 +62,8 @@ To replace a credential, pipe the new value to `node dist/accounts.js reconnect 
 
 For interactive editing use [Post Composer](../post-composer/README.md) in an MCP Apps host. The following tools also work with text-only clients.
 
+The calendar and receipt use the read-only, app-only tools `update_publication_calendar` and `get_publication_delivery` for refreshes.
+
 Ask “Show my connected accounts” to open `open_current_phase_workspace`. Select a card to browse that account’s posts. In a text-only client, use the returned account names and platforms.
 
 1. Select an account with `list_accounts`. Call `create_post` with its `account_id`, a unique `idempotency_key` and `content` such as `{"platform":"bluesky","text":"Hello from Current Phase"}`. Reuse the key when retrying the same request.

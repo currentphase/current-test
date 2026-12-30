@@ -43,7 +43,7 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 18);
+  assert.equal(tools.length, 20);
   assert.match(client.getInstructions(), /open_current_phase_workspace/);
   for (const tool of tools) {
     for (const stage of ["invoking", "invoked"]) {
@@ -62,6 +62,17 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   assert.match(widget.text, /Current Phase · Post composer/);
   const call = (name, args) => client.callTool({ name, arguments: args });
   const accounts = (await call("list_accounts", {})).structuredContent.accounts;
+  for (const name of ["update_publication_calendar", "get_publication_delivery"]) {
+    const tool = tools.find(t => t.name === name);
+    assert.deepEqual(tool._meta.ui.visibility, ["app"]);
+    assert.equal(tool._meta["openai/outputTemplate"], undefined);
+  }
+  assert.ok(!tools.some(tool => tool.name === "start_current_phase"));
+  for (const intent of ["launch", "connect", "accounts", "refresh"]) {
+    const view = (await call("open_current_phase_workspace", {intent})).structuredContent;
+    assert.equal(view.view, "accounts");
+    assert.equal(view.intent, intent);
+  }
   const workspace = (await call("open_current_phase_workspace", {})).structuredContent;
   assert.equal(workspace.view, "accounts");
   assert.deepEqual(workspace.accounts, accounts);

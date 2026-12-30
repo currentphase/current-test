@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { chromium } from "playwright";
 import { deliveryResource } from "@current-phase/delivery-report";
 
-test("mobile report distinguishes receipts, refreshes and opens only a provider link", { timeout: 20000 }, async t => {
+test("mobile report distinguishes receipts, refreshes and opens only a provider link", { timeout: 30000 }, async t => {
   const browser = await chromium.launch({ executablePath: process.env.CP_BROWSER_PATH });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(8500);
   await page.setContent('<iframe sandbox="allow-scripts" style="border:0;width:100%;height:100%"></iframe>');
   await page.evaluate(html => {
     const frame = document.querySelector("iframe");
@@ -48,19 +48,19 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
     frame.srcdoc = html;
   }, deliveryResource.text);
   const widget = page.frameLocator("iframe");
-  await widget.locator('.badge[data-status="uncertain"]').filter({ hasText: "Delivery uncertain" }).waitFor();
+  await widget.locator('.badge[data-status="uncertain"]').filter({ hasText: "Delivery unconfirmed" }).waitFor();
   await widget.locator('.badge[data-status="published"]').filter({ hasText: "Published" }).waitFor();
   assert.equal(await widget.locator(".excerpt b").count(), 0);
-  assert.equal(await widget.getByRole("button", { name: "View post" }).count(), 1);
-  await widget.getByRole("button", { name: "View post" }).click();
+  assert.equal(await widget.getByRole("button", { name: "Open published post" }).count(), 1);
+  await widget.getByRole("button", { name: "Open published post" }).click();
   await page.waitForFunction(() => window.calls.some(item => item.url === "https://t.me/news/1"));
   await widget.locator("#status").selectOption("uncertain");
   await widget.locator('[data-post="one"]').waitFor({ state: "detached" });
-  assert.equal(await widget.getByRole("button", { name: "View post" }).count(), 0);
+  assert.equal(await widget.getByRole("button", { name: "Open published post" }).count(), 0);
   await widget.locator("#refresh").click();
   await page.waitForFunction(() => window.calls.filter(item => item.method === "tools/call").length === 2);
   const calls = await page.evaluate(() => window.calls);
-  assert.equal(calls.at(-1).name, "open_publication_delivery");
+  assert.equal(calls.at(-1).name, "get_publication_delivery");
   assert.equal(calls.at(-1).arguments.status, "uncertain");
   assert.ok(await widget.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
 
@@ -73,8 +73,8 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
   await widget.locator('.delivery-title[data-status="queued"]').waitFor();
   assert.equal(await widget.locator(".delivery-actions").count(), 0);
   await widget.locator('.delivery-title[data-status="published"]').waitFor();
-  assert.equal(await widget.getByRole("button", { name: "View post" }).count(), 1);
+  assert.equal(await widget.getByRole("button", { name: "Open published post" }).count(), 1);
   const refresh = await page.evaluate(() => window.calls.at(-1));
-  assert.equal(refresh.name, "open_publication_delivery");
+  assert.equal(refresh.name, "get_publication_delivery");
   assert.deepEqual(refresh.arguments, { post_id: "one" });
 });

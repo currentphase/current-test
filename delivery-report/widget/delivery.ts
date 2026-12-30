@@ -30,6 +30,7 @@ function render(page: Page, append = false) {
     single = page.post_id;
     filters = page.filters;
     element("filters").hidden = !!single;
+    document.querySelector("h1")!.hidden = !!single;
     names = new Map(page.accounts.map(account => [account.id, `${account.name} · ${account.platform}`]));
     accounts.replaceChildren(new Option("All accounts", ""), ...Array.from(names, ([id, name]) => new Option(name, id)));
     if (filters.account_id && !names.has(filters.account_id)) {
@@ -58,7 +59,7 @@ async function load(cursor?: string) {
     const args = single ? { post_id: single }
       : cursor ? { ...filters, before: cursor }
       : { account_id: accounts.value || undefined, status: status.value || undefined };
-    const result = await app.callServerTool({ name: "open_publication_delivery", arguments: args });
+    const result = await app.callServerTool({ name: "get_publication_delivery", arguments: args });
     if (current !== request) return;
     const page = result.structuredContent as unknown as Page | undefined;
     if (result.isError || !page?.entries) throw new Error("Missing delivery status");
@@ -72,7 +73,7 @@ async function load(cursor?: string) {
 }
 
 accounts.onchange = status.onchange = () => void load();
-element("refresh").onclick = () => void load();
+element("refresh").onclick = () => { updates.reset(); void load(); };
 more.onclick = () => { if (before) void load(before); };
 app.ontoolresult = result => {
   updates.reset();

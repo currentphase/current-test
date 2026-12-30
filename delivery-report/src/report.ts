@@ -59,12 +59,12 @@ export class DeliveryReport<T extends DeliveryPost> {
 
 export const outcomes: Record<ReportStatus, { label: string; description: string }> = {
   draft: { label: "Draft", description: "This post has not been submitted for delivery" },
-  queued: { label: "Queued", description: "Waiting for the publication worker" },
+  queued: { label: "In queue", description: "Waiting for the publication worker" },
   scheduled: { label: "Scheduled", description: "Waiting for the scheduled time" },
   publishing: { label: "Sending", description: "The publication worker is processing this post" },
   published: { label: "Published", description: "The platform confirmed publication" },
-  failed: { label: "Failed", description: "The worker recorded a delivery failure" },
-  uncertain: { label: "Delivery uncertain", description: "Check the destination before resubmitting this post" },
+  failed: { label: "Publication failed", description: "The worker recorded a delivery failure" },
+  uncertain: { label: "Delivery unconfirmed", description: "Check the destination before resubmitting this post" },
 };
 
 export function deliveryEntry(row: DeliveryPost) {

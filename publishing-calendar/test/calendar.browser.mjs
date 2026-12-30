@@ -56,7 +56,7 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   await calendar.locator("#empty").filter({ hasText: "No publications for this day" }).waitFor();
   assert.ok(await calendar.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
   const calls = await page.evaluate(() => window.calls);
-  assert.ok(calls.every(call => call.name === "open_publication_calendar"));
+  assert.ok(calls.every(call => call.name === "update_publication_calendar"));
   assert.equal(calls[0].from, "2026-03-02T05:00:00.000Z");
   assert.equal(calls[0].until, "2026-03-09T04:00:00.000Z");
   assert.equal(calls[1].after, "one");

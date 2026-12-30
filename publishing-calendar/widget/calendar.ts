@@ -141,7 +141,7 @@ async function load(after?: string) {
   render();
   try {
     const result = await app.callServerTool({
-      name: "open_publication_calendar",
+      name: "update_publication_calendar",
       arguments: {
         ...weekRange(week), limit: 50, summary_only: true,
         ...(accounts.value && { account_id: accounts.value }),

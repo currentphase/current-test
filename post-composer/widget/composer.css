@@ -47,7 +47,6 @@ h1,h2,h3,p { margin:0; }
 #limit, #feedback.error { color:#ffacaa; }
 #summary { overflow-wrap:anywhere; }
 .composer-controls { margin-top:9px; }
-#refresh-delivery { margin-top:12px; }
 #review { display:grid; gap:12px; margin-top:12px; }
 #when { margin-top:6px; width:100%; min-height:44px; padding:8px; border:1px solid #444; border-radius:10px; background:#252525; color:#fff; }
 :focus-visible { outline:2px solid #80baff; outline-offset:2px; }

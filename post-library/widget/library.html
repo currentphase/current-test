@@ -12,20 +12,28 @@
     <section id="workspace" class="workspace-card" hidden>
       <div class="workspace-heading"><h2>Your social accounts</h2><span id="count" class="workspace-status"></span></div>
       <p id="hint"></p>
+      <div id="connect-help" hidden>
+        <p>Run this in your Compose directory on the server. Enter the credential at the hidden prompt.</p>
+        <code>docker compose exec mcp node mcp-server/dist/accounts.js connect PLATFORM TARGET</code>
+        <p>Replace PLATFORM and TARGET with your provider and destination. Omit TARGET if your provider has none.</p>
+      </div>
       <ul class="workspace-accounts" id="destinations"></ul>
+      <button type="button" id="workspace-refresh">Refresh accounts</button>
     </section>
     <button id="all-accounts" hidden>‹ All accounts</button>
-    <h1 id="title">Post library</h1>
+    <h1 id="title">Content Library</h1>
     <p id="feedback" role="status" aria-live="polite">Opening library…</p>
     <div id="library" hidden>
-      <div class="search">
+      <div class="search-bar">
         <input id="search" type="search" maxlength="160" placeholder="Search posts" aria-label="Search text or title">
+        <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-fields">Filters<span id="filter-count"></span></button>
         <button id="submit" type="button">Search</button>
       </div>
-      <div class="filters">
-        <select id="platform" aria-label="Filter by platform"><option value="">All platforms</option></select>
-        <select id="account" aria-label="Filter by account"><option value="">All accounts</option></select>
-        <select id="status" aria-label="Filter by status"><option value="">Any status</option></select>
+      <div id="filter-fields" hidden>
+        <label>Network<select id="platform" aria-label="Filter by platform"><option value="">All platforms</option></select></label>
+        <label>Account<select id="account" aria-label="Filter by account"><option value="">All accounts</option></select></label>
+        <label>Status<select id="status" aria-label="Filter by status"><option value="">Any status</option></select></label>
+        <button type="button" id="reset-filters">Reset</button>
       </div>
       <ul id="posts" aria-label="Posts"></ul>
       <button id="more" type="button" hidden>Load more</button>
