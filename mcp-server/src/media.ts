@@ -41,6 +41,7 @@ async function main() {
   const args = process.argv.slice(2);
   const [action, value, target] = args;
   const subject = process.env.CP_OIDC_SUBJECT;
+  if (process.env.CP_CONTAINER === "1" && !subject?.trim()) throw new Error("Missing CP_OIDC_SUBJECT");
   const owner = subject ? ownerForSubject(subject) : "local";
   process.umask(0o077);
   const runtime = openBackend();

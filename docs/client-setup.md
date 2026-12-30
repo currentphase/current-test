@@ -7,10 +7,8 @@
 | Client | Connection | Interactive widgets |
 | --- | --- | --- |
 | [ChatGPT Plugins](https://developers.openai.com/plugins/deploy/connect-chatgpt) | HTTPS with Streamable HTTP and OAuth | Supported on ChatGPT surfaces that render MCP Apps |
-| [ChatGPT Desktop with local MCP settings](https://learn.chatgpt.com/docs/extend/mcp) | Local stdio when **MCP servers** appears in Settings | Depends on the client surface |
-| [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Local stdio on macOS and Windows | Supported by Claude Desktop hosts with MCP Apps |
 | [Claude web](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | HTTPS with Streamable HTTP and OAuth | Supported for interactive connectors when enabled |
-| [Codex CLI and IDE](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) | Local stdio or Streamable HTTP | Use the text workflow. Widget rendering is not required |
+| [Codex CLI and IDE](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) | Streamable HTTP with OAuth | Use the text workflow. Widget rendering is not required |
 
 For remote clients, deploy the [authenticated HTTPS endpoint](./self-hosting.md). Connect social accounts on the server under the same OAuth subject you use to sign in.
 
@@ -18,37 +16,22 @@ For remote clients, deploy the [authenticated HTTPS endpoint](./self-hosting.md)
 
 **If you see Plugins:** open **Plugins → + → Add custom MCP server**. Under **Connection**, paste your Current Phase HTTPS MCP URL (for example, `https://mcp.example.com/mcp`). Configure OAuth, select **Create as a plugin** and sign in. The **+** and creation options depend on your account and workspace permissions. [Set up the HTTPS endpoint](./self-hosting.md) · [OpenAI's Plugins instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
-**If you see MCP servers in ChatGPT Desktop Settings:** run `npm run client -- config` to print the command and arguments for your installation. Add a STDIO server with those details, save, then select **Restart**. [OpenAI's local desktop setup](https://learn.chatgpt.com/docs/extend/mcp)
-
 ## Claude
 
-With Claude Desktop on macOS or Windows, run the command below and restart Claude Desktop. For Claude on the web, [connect a remote server](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) through the authenticated HTTPS endpoint.
-
-```bash
-npm run client -- claude
-```
+Open Connectors and add a [remote connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Paste the HTTPS address ending in `/mcp`, sign in and enable Current Phase in your chat.
 
 ## Codex
 
-With the Codex CLI on PATH, run the following command and start a new session. If your installation uses a command shim that the script cannot launch, use the [Codex MCP settings](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) with `npm run client -- config`.
+On your computer replace YOUR_HOST with the VPS hostname, then start a new session after signing in.
 
 ```bash
-npm run client -- codex
+codex mcp add current-phase --url https://YOUR_HOST/mcp
+codex mcp login current-phase
 ```
-
-For a remote installation, add the HTTPS MCP URL to Codex and use the OAuth login for that connection. [Deploy the remote server](./self-hosting.md) · [Codex MCP settings](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ## Docker Compose
 
-From the checkout, build the image, connect Bluesky and start the worker. Both containers use the same named data volume.
-
-```bash
-docker compose build mcp worker
-docker compose run --rm mcp node mcp-server/dist/accounts.js connect
-docker compose up -d worker
-```
-
-For a local stdio client, use `docker` as the command and `compose --project-directory /path/to/current-phase run --rm -T mcp` as its arguments. The absolute project path lets the client find Compose from any working directory. This profile starts no HTTP listener.
+Follow the [VPS Quickstart](../README.md#quickstart). The Compose file in the source checkout is for development with local stdio. The [deployment repository](https://github.com/currentphase/currentphase-docker-compose) provides the HTTPS server and worker.
 
 ## Try the widget examples
 

@@ -6,7 +6,6 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "setup": "node scripts/setup.mjs",
-    "configure": "node scripts/configure.mjs",
     "client": "node scripts/client.mjs",
     "connect": "node scripts/connect.mjs",
     "worker": "node mcp-server/dist/worker.js"

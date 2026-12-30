@@ -97,36 +97,50 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
-Run Current Phase on a Linux VPS. ChatGPT connects to your server over HTTPS, and scheduled posts go out even when your laptop is off.
+Run Current Phase on a Linux VPS. The server stays online when you close your laptop.
 
-**Before you start** — You'll need a VPS running Linux (for example, Ubuntu), Git and Node.js 24+ on the VPS, a domain pointing to it, and an OAuth provider for sign-in.
+> Release candidate. The deployment repository and image below are pending publication. For a build from source, see the [VPS guide](docs/self-hosting.md).
 
-**1. Open a terminal on your VPS**
+**1. Install Current Phase**
 
-Open Terminal on your computer. Replace `USER` and `SERVER_IP` with the SSH username and IP address from your VPS provider, then run this command.
+You'll need Git, Docker with Compose, a domain pointing to the VPS and an OAuth provider. Replace the two placeholders with the login and IP address from your VPS provider.
 
 ```bash
 ssh USER@SERVER_IP
 ```
 
-**2. Install Current Phase**
-
-After you sign in to the VPS, run these lines in that same terminal.
+Run these commands on the VPS.
 
 ```bash
-sudo install -d -m 0755 -o "$(id -un)" /opt/current-phase
-git clone https://github.com/currentphase/current-test.git /opt/current-phase
-cd /opt/current-phase
-npm run setup
+git clone https://github.com/currentphase/currentphase-docker-compose.git
+cd currentphase-docker-compose
 ```
 
-**3. Get your MCP address**
+**2. Configure your server**
 
-When the installer says **Installation complete**, set up HTTPS and sign-in, then start the server and worker. The guide shows how to verify your URL. It will look like `https://mcp.example.com/mcp`, with your domain in place of `example.com`. [Finish setting up the VPS →](./docs/self-hosting.md#2-configure-oauth-and-https)
+```bash
+cp -n currentphase.env.example currentphase.env
+chmod 600 currentphase.env
+nano currentphase.env
+```
 
-**4. Connect your assistant and Bluesky**
+Enter your hostname in `CP_DOMAIN`. Copy `issuer` and `jwks_uri` from your [OAuth provider](./docs/self-hosting.md#2-configure-oauth-and-https) into `CP_OIDC_ISSUER` and `CP_JWKS_URL`. Save with **Ctrl+O**, **Enter**, then **Ctrl+X**.
 
-In ChatGPT, open **Plugins → + → Add custom MCP server**. Paste your MCP address into **Server URL**, leave **Authentication** on **OAuth**, then create the plugin and sign in. Connect Bluesky on the VPS for the same user. [Connect Bluesky →](./docs/self-hosting.md#connect-a-social-account)
+**3. Start Current Phase**
+
+> **Already hosting a site on this VPS?** The bundled Caddy needs ports 80 and 443. If another proxy uses them, follow the [existing proxy guide](https://github.com/currentphase/currentphase-docker-compose/blob/main/configuration.md#reverse-proxies) before starting.
+
+```bash
+docker compose up -d
+docker compose ps
+docker compose logs mcp worker
+```
+
+Wait for **healthy** next to mcp. Open the **/health** address in the logs and look for `{"status":"ok"}`. Copy the address ending in **/mcp** for your assistant. [Docker guide](https://github.com/currentphase/currentphase-docker-compose#readme)
+
+**4. Connect your AI assistant**
+
+Choose your assistant below. Add the HTTPS address ending in `/mcp` and sign in with OAuth.
 
 <p>
   <a href="./docs/client-setup.md#chatgpt"><img src="./docs/readme/chatgpt.png" width="22" height="22" alt=""> <strong>ChatGPT</strong></a>
@@ -136,13 +150,30 @@ In ChatGPT, open **Plugins → + → Add custom MCP server**. Paste your MCP add
   <a href="./docs/client-setup.md#codex"><img src="./docs/readme/codex.png" width="22" height="22" alt=""> <strong>Codex</strong></a>
 </p>
 
-**5. Try your first draft**
+Ask **List my connected social accounts**. An empty list means the connection works and you haven’t added a social account yet.
 
-Ask your assistant to list your connected accounts. When Bluesky appears, paste this request.
+**5. Connect your social accounts**
 
-> Draft a Bluesky post announcing my new project
+Select a platform to open its setup guide. Connect only the accounts you want to use. You can also skip this step and come back later.
 
-<img src="./docs/readme/first-draft.png" width="380" alt="The first Bluesky draft in Current Phase Post Composer">
+<p>
+  <a href="./docs/providers.md#bluesky"><img src="./docs/readme/bluesky.png" width="36" height="36" alt="Bluesky" title="Bluesky"></a>
+  <a href="./docs/providers.md#mastodon"><img src="./docs/readme/mastodon.png" width="36" height="36" alt="Mastodon" title="Mastodon"></a>
+  <a href="./docs/providers.md#tumblr"><img src="./docs/readme/tumblr.png" width="36" height="36" alt="Tumblr" title="Tumblr"></a>
+  <a href="./docs/providers.md#x"><img src="./docs/readme/x.png" width="36" height="36" alt="X" title="X"></a>
+  <a href="./docs/providers.md#discord"><img src="./docs/readme/discord.png" width="36" height="36" alt="Discord" title="Discord"></a>
+  <a href="./docs/providers.md#slack"><img src="./docs/readme/slack.png" width="36" height="36" alt="Slack" title="Slack"></a>
+  <a href="./docs/providers.md#telegram"><img src="./docs/readme/telegram.png" width="36" height="36" alt="Telegram" title="Telegram"></a>
+  <a href="./docs/providers.md#devto"><img src="./docs/readme/devdotto.png" width="36" height="36" alt="Dev.to" title="Dev.to"></a>
+  <a href="./docs/providers.md#ghost"><img src="./docs/readme/ghost.png" width="36" height="36" alt="Ghost" title="Ghost"></a>
+  <a href="./docs/providers.md#hashnode"><img src="./docs/readme/hashnode.png" width="36" height="36" alt="Hashnode" title="Hashnode"></a>
+  <a href="./docs/providers.md#medium"><img src="./docs/readme/medium.png" width="36" height="36" alt="Medium" title="Medium"></a>
+  <a href="./docs/providers.md#wordpresscom"><img src="./docs/readme/wordpress.png" width="36" height="36" alt="WordPress.com" title="WordPress.com"></a>
+</p>
+
+Once connected, try this in your chat.
+
+> Show my connected accounts and draft a launch announcement for one of them. Let me review it before publishing
 
 To schedule it, review the draft, choose a date and time, and confirm. In a text-only client, ask the assistant to show the draft and confirm the time before scheduling.
 
@@ -192,7 +223,7 @@ Community Edition stores drafts and delivery data in SQLite, encrypts stored pla
 <details>
 <summary><strong>Where are my credentials stored?</strong></summary>
 
-Your social account credentials are encrypted in your local SQLite database. By default, the database and its encryption key are in `~/.current-phase-community`. Anyone with both files can decrypt the credentials. [Storage and backups](./mcp-server/README.md#data-and-development)
+Your social account credentials are encrypted in your local SQLite database. Compose keeps the database and encryption key in the volume mounted at `/data`. Source installs default to `~/.current-phase-community`. Anyone with both files can decrypt the credentials. [Storage and backups](./mcp-server/README.md#data-and-development)
 
 </details>
 
@@ -206,7 +237,7 @@ Community Edition stores your drafts and publishing history on your server and d
 <details>
 <summary><strong>What happens if my computer goes offline?</strong></summary>
 
-If it hosts your worker and shuts down or sleeps, queued posts stay in SQLite. Posts that are due can go out when the worker restarts and has internet access. If a connection drops during delivery, check the Delivery Report before retrying.
+Your laptop can go offline while the VPS runs. If the VPS stops, queued posts stay in SQLite. Posts that are due can go out when the worker restarts and has internet access. If a connection drops during delivery, check the Delivery Report before retrying.
 
 </details>
 

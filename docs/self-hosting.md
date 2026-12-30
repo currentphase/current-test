@@ -1,4 +1,6 @@
-# Deploy Current Phase as a remote MCP server
+# Build from source on a VPS with systemd
+
+For Docker Compose, use the [Quickstart](../README.md#quickstart). This guide covers a source build.
 
 Run Community Edition on a Linux server with systemd. The MCP client connects to your HTTPS URL, and the worker sends scheduled posts on the same server.
 

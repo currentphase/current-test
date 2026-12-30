@@ -1,5 +1,7 @@
 x-current-phase: &current-phase
   build: .
+  environment:
+    CP_CONTAINER: "0"
   image: current-phase-community:local
   volumes:
     - current-phase-data:/data
@@ -8,6 +10,7 @@ services:
   mcp:
     <<: *current-phase
     profiles: [client]
+    command: ["node", "mcp-server/dist/stdio.js"]
     stdin_open: true
 
   worker:

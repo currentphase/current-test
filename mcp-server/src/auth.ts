@@ -3,8 +3,9 @@ import type { Principal } from "./core/model.js";
 
 function endpoint(value: string | undefined, name: string) {
   if (!value) throw new Error(`Missing ${name}`);
+  if (!URL.canParse(value)) throw new Error(`Invalid ${name}. Expected an HTTPS URL`);
   const url = new URL(value);
-  const local = url.protocol === "http:" && url.hostname === "127.0.0.1";
+  const local = process.env.CP_CONTAINER !== "1" && url.protocol === "http:" && url.hostname === "127.0.0.1";
   if ((!local && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
     throw new Error(`Invalid ${name}`);
   }

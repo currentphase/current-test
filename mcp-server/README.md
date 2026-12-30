@@ -4,7 +4,7 @@ A self-hosted MCP server for drafting, scheduling and publishing text posts and 
 
 ## Run locally
 
-Start with the [repository Quickstart](../README.md#quickstart). From the repository root, `npm run setup` installs the locked dependencies and builds the MCP server and its widgets. Run `npm run connect` to connect Bluesky.
+For VPS hosting, see the [repository Quickstart](../README.md#quickstart). From the repository root, `npm run setup` installs the locked dependencies and builds the MCP server and its widgets. Run `npm run connect` to connect Bluesky.
 
 For development, run `npm --prefix mcp-server test` from the repository root. The test suite exercises both transports with local fixtures and uses no live social accounts.
 
@@ -75,7 +75,7 @@ Open the [Delivery Report](../delivery-report/README.md) with `open_publication_
 
 ## HTTP with an external identity provider
 
-For a shared installation, configure an OAuth provider that issues signed JWT access tokens with the MCP resource as audience. Run the server behind a TLS reverse proxy. It listens on loopback only.
+For a shared installation, configure an OAuth provider that issues signed JWT access tokens with the MCP resource as audience. Run the server behind a TLS reverse proxy. It listens on loopback by default. The release image listens on the container network behind Caddy.
 
 For a Linux VPS with HTTPS and autostart, follow the [remote deployment guide](../docs/self-hosting.md). For a foreground process, run these commands from the repository root.
 

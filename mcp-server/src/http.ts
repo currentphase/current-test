@@ -2,7 +2,16 @@ import express from "express";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { TokenVerifier } from "./auth.js";
 import { openRuntime } from "./runtime.js";
+import { reportStartup } from "./startup.js";
 
+const container = process.env.CP_CONTAINER === "1";
+if (container) {
+  const domain = process.env.CP_DOMAIN ?? "";
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
+    throw new Error("Set CP_DOMAIN to your public hostname without https:// or /mcp");
+  }
+  process.env.CP_PUBLIC_URL = `https://${domain}/mcp`;
+}
 const verifier = new TokenVerifier();
 process.umask(0o077);
 const runtime = openRuntime();
@@ -57,7 +66,8 @@ app.all("/mcp", (_request, response) => {
 });
 
 const port = Number(process.env.CP_PORT ?? 3080);
-const listener = app.listen(port, "127.0.0.1", () => {
+const listener = app.listen(port, container ? "0.0.0.0" : "127.0.0.1", () => {
+  if (container) return reportStartup(verifier.resource);
   const address = listener.address();
   if (address && typeof address !== "string") console.log(address.port);
 });

@@ -10,7 +10,9 @@ export async function runWorker() {
   try {
     const backend = openBackend();
     try {
-      await backend.worker.run(shutdown.signal);
+      const running = backend.worker.run(shutdown.signal);
+      if (process.env.CP_CONTAINER === "1") console.log("✓ Publishing worker started");
+      await running;
     } finally {
       backend.close();
     }
