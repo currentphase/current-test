@@ -1,0 +1,35 @@
+name: Publish offline installation archive
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful image workflow run ID
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the image build and publish its archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          info=$(gh api "repos/$GH_REPO/actions/runs/$RUN")
+          tag=$(jq -er 'select(.conclusion == "success" and .path == ".github/workflows/image.yml" and .event == "workflow_dispatch") | .head_branch' <<< "$info")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$(jq -r .head_sha <<< "$info")"
+          gh run download "$RUN" -n currentphase-amd64
+          gzip -t currentphase-amd64.tar.gz
+          docker load -i currentphase-amd64.tar.gz
+          docker image inspect "ghcr.io/currentphase/currentphase:${tag#v}" --format '{{.Architecture}}' | grep -x amd64
+          sha256sum currentphase-amd64.tar.gz > SHA256SUMS
+          gh release create "$tag" --verify-tag --prerelease --title "Community Edition $tag" \
+            --notes "Linux amd64 Docker image for https://github.com/currentphase/currentphase-docker-compose. Verify SHA256SUMS before loading. This is a release candidate." \
+            currentphase-amd64.tar.gz SHA256SUMS
