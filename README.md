@@ -97,9 +97,13 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
-**Host your own MCP server** · Linux VPS, Node.js 24+, a domain and an OAuth provider
+Run Current Phase on your own Linux server. Your assistant can write drafts and schedule posts through it. The server sends them even when your laptop is off.
 
-**1. Install Current Phase**
+**Before you start** — You'll need a Linux server (for example, Ubuntu) with Git and Node.js 24+, a domain name and an OAuth provider to handle sign-in.
+
+**1. Install Current Phase on your server**
+
+Open your server's terminal and run these lines in order.
 
 ```bash
 sudo install -d -m 0755 -o "$(id -un)" /opt/current-phase
@@ -108,13 +112,9 @@ cd /opt/current-phase
 npm run setup
 ```
 
-**2. Start your MCP server**
+**2. Give your server a web address**
 
-Set up HTTPS and OAuth, then start the MCP server and worker as background services. [Deploy on Linux →](./docs/self-hosting.md#2-configure-oauth-and-https)
-
-```text
-https://mcp.example.com/mcp
-```
+Follow the server guide to set up sign-in, start Current Phase and check that it's running. You'll end up with an address like `https://mcp.example.com/mcp`, using your own domain. [Set up the server →](./docs/self-hosting.md#2-configure-oauth-and-https)
 
 **3. Choose your assistant**
 
@@ -126,11 +126,11 @@ https://mcp.example.com/mcp
   <a href="./docs/client-setup.md#codex"><img src="./docs/readme/codex.png" width="22" height="22" alt=""> <strong>Codex</strong></a>
 </p>
 
-Add your server's HTTPS URL as a remote MCP connection and sign in.
+Click your assistant above for its setup steps. Paste the address from step 2 into its MCP settings and sign in.
 
-**4. Connect your first account**
+**4. Connect Bluesky and make a draft**
 
-[Connect Bluesky on your server →](./docs/self-hosting.md#connect-a-social-account) Use the same OAuth identity you signed in with above. Then try this prompt in your assistant.
+Link Bluesky to the user you signed in as in step 3. You'll need your Bluesky handle and an app password from Bluesky settings. Then copy this message into your assistant. [Connect Bluesky →](./docs/self-hosting.md#connect-a-social-account)
 
 > Draft a Bluesky post announcing my new project
 
@@ -138,7 +138,7 @@ Add your server's HTTPS URL as a remote MCP connection and sign in.
 
 **5. Schedule your first post**
 
-Review the draft, choose a time and confirm. The worker on your server sends it when it's due.
+Read the draft first. Choose **Schedule**, pick a date and time, and confirm. If your assistant shows the draft in chat, ask it to schedule the post and confirm the time. Your server sends it at the time you picked.
 
 [Local setup](./docs/client-setup.md) · [Docker Compose for stdio](./docs/client-setup.md#docker-compose)
 
