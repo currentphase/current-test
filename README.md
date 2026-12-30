@@ -97,44 +97,21 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
-**Choose where Current Phase will run**
+Run Current Phase on a Linux VPS. ChatGPT connects to your server over HTTPS, and scheduled posts go out even when your laptop is off.
 
-| | Use it on this computer | Host it on a server |
-| --- | --- | --- |
-| Where to install | Your Mac, Windows or Linux computer | Your own Linux server or a rented VPS |
-| How your assistant connects | Starts Current Phase on the same computer | Connects to your server's HTTPS address |
-| When scheduled posts go out | While this computer is on and the worker is running | While the server is on, even if your laptop is off |
-| Start here | [Install on this computer ↓](#install-on-this-computer) | [Install on a server ↓](#install-on-a-server) |
+**Before you start** — You'll need a VPS running Linux (for example, Ubuntu), Git and Node.js 24+ on the VPS, a domain pointing to it, and an OAuth provider for sign-in.
 
-### Install on this computer
+**1. Open a terminal on your VPS**
 
-Choose this to try Current Phase with a desktop assistant or Codex on the same machine. You'll need Git and Node.js 24+.
-
-**1. Install.** Open your computer's terminal and run these lines in order.
+Open Terminal on your computer. Replace `USER` and `SERVER_IP` with the SSH username and IP address from your VPS provider, then run this command.
 
 ```bash
-git clone https://github.com/currentphase/current-test.git current-phase
-cd current-phase
-npm run setup
+ssh USER@SERVER_IP
 ```
 
-**2. Connect your assistant.** When installation finishes, choose **1** for this computer and pick your assistant. The installer will open the setup step for that app. To reopen the menu later, run `npm run configure` from the project folder.
+**2. Install Current Phase**
 
-| Assistant | What to do |
-| --- | --- |
-| ChatGPT Desktop with **MCP servers** in Settings | Run `npm run client -- config`. Add the printed command and arguments as a STDIO server. |
-| Claude Desktop on Mac or Windows | Run `npm run client -- claude`. |
-| Codex CLI | Run `npm run client -- codex`. |
-
-If you see **Plugins** in ChatGPT, [use the HTTPS connection steps](./docs/client-setup.md#chatgpt).
-
-**3. Connect Bluesky.** Choose **Connect Bluesky now** in the menu or run `npm run connect` later. Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). When you're ready to schedule posts, run `npm run worker` in a separate terminal and leave it open.
-
-### Install on a server
-
-Choose this for a remote MCP address your assistant can reach. Use your own Linux server or rent a VPS. You'll need Git and Node.js 24+ on the server, a domain pointing to it, and an OAuth provider for sign-in.
-
-**1. Install.** Sign in to your Linux server over SSH. Run these commands **in the server's terminal**.
+After you sign in to the VPS, run these lines in that same terminal.
 
 ```bash
 sudo install -d -m 0755 -o "$(id -un)" /opt/current-phase
@@ -143,9 +120,13 @@ cd /opt/current-phase
 npm run setup
 ```
 
-**2. Get your MCP address.** Choose **2** for a server when installation finishes. The menu points you to the next command based on where your terminal is open. Follow the guide to set up HTTPS and sign-in, then start the server and worker. You'll get an address like `https://mcp.example.com/mcp`, using your own domain. [Start the server →](./docs/self-hosting.md#2-configure-oauth-and-https)
+**3. Get your MCP address**
 
-**3. Connect your assistant and Bluesky.** Add that address to your assistant as a remote MCP server and sign in. Then link your Bluesky account on the server to the same user. [Connect Bluesky on the server →](./docs/self-hosting.md#connect-a-social-account)
+When the installer says **Installation complete**, set up HTTPS and sign-in, then start the server and worker. The guide shows how to verify your URL. It will look like `https://mcp.example.com/mcp`, with your domain in place of `example.com`. [Finish setting up the VPS →](./docs/self-hosting.md#2-configure-oauth-and-https)
+
+**4. Connect your assistant and Bluesky**
+
+In ChatGPT, open **Plugins → + → Add custom MCP server**. Paste your MCP address into **Server URL**, leave **Authentication** on **OAuth**, then create the plugin and sign in. Connect Bluesky on the VPS for the same user. [Connect Bluesky →](./docs/self-hosting.md#connect-a-social-account)
 
 <p>
   <a href="./docs/client-setup.md#chatgpt"><img src="./docs/readme/chatgpt.png" width="22" height="22" alt=""> <strong>ChatGPT</strong></a>
@@ -155,7 +136,7 @@ npm run setup
   <a href="./docs/client-setup.md#codex"><img src="./docs/readme/codex.png" width="22" height="22" alt=""> <strong>Codex</strong></a>
 </p>
 
-### Try your first draft
+**5. Try your first draft**
 
 Ask your assistant to list your connected accounts. When Bluesky appears, paste this request.
 
@@ -164,8 +145,6 @@ Ask your assistant to list your connected accounts. When Bluesky appears, paste 
 <img src="./docs/readme/first-draft.png" width="380" alt="The first Bluesky draft in Current Phase Post Composer">
 
 To schedule it, review the draft, choose a date and time, and confirm. In a text-only client, ask the assistant to show the draft and confirm the time before scheduling.
-
-[Client compatibility](./docs/client-setup.md#client-compatibility) · [Docker Compose for stdio](./docs/client-setup.md#docker-compose)
 
 ## Tech stack
 
