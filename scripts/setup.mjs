@@ -126,11 +126,9 @@ async function npm(args) {
 }
 
 function nextSteps() {
-  console.log(`\n  ${style("1;92", "Current Phase is ready")}  ${muted(Math.round((Date.now() - started) / 1000) + "s")}`);
-  console.log(`\n  ${accent("Hosting on a server?")}`);
-  console.log("  Set up your HTTPS MCP URL and background worker.");
-  console.log("  docs/self-hosting.md");
-  console.log(`\n  ${accent("Using this computer?")}\n`);
+  console.log(`\n  ${style("1;92", "Installation complete")}  ${muted(Math.round((Date.now() - started) / 1000) + "s")}`);
+  console.log("\n  Choose how to use Current Phase.");
+  console.log(`\n  ${accent("A  Use it on this computer")}\n`);
   console.log(`  ${accent("1  Choose your assistant")}\n`);
   for (const [client, option] of [["Claude Desktop", "claude"], ["Codex CLI", "codex"], ["ChatGPT Desktop", "config"]]) {
     const command = style("1", `npm run client -- ${option}`);
@@ -150,7 +148,13 @@ function nextSteps() {
   console.log(`     ${style("1", "npm run worker")}`);
   console.log("     Keep this running in a separate terminal.");
   console.log("     Review your draft, choose a time and confirm.");
-  console.log(`\n  ${muted("Web and Docker   docs/client-setup.md")}`);
+  console.log(`\n  ${accent("B  Host it on your own Linux server or a VPS")}\n`);
+  console.log("     If you installed on your laptop, connect to the server");
+  console.log("     over SSH and run the installation there.");
+  console.log("     Set up HTTPS and sign-in on the server, then paste");
+  console.log("     its MCP address into your assistant.");
+  console.log("     README.md > Quickstart > Install on a server");
+  console.log(`\n  ${muted("Client setup     docs/client-setup.md")}`);
   console.log(`  ${muted("Other platforms  social-connectors/README.md")}\n`);
 }
 
