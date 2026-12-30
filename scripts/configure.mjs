@@ -40,13 +40,23 @@ function run(script, ...args) {
 
 async function setupLocal() {
   console.log("\n  Which assistant do you use?");
-  console.log("  1  ChatGPT Desktop     Show the details to paste into ChatGPT");
+  console.log("  1  ChatGPT Desktop     Only if Settings shows MCP servers");
   console.log("  2  Claude Desktop      Add Current Phase to Claude");
   console.log("  3  Codex CLI           Add Current Phase to Codex");
+  console.log("  4  ChatGPT Plugins     Connect using an HTTPS address");
   console.log("  0  Finish later\n");
 
-  const choice = await choose("  Assistant [1/2/3/0] > ", ["1", "2", "3", "0"]);
+  const choice = await choose("  Assistant [1/2/3/4/0] > ", ["1", "2", "3", "4", "0"]);
   if (choice === "0") return;
+  if (choice === "4") {
+    console.log("\n  Open Plugins > + > Add custom MCP server.");
+    console.log("  Under Connection, enter your Current Phase HTTPS MCP URL.");
+    console.log("  Choose OAuth, create the plugin and sign in.");
+    console.log("  If + is missing, check your plan or ask your workspace admin.");
+    console.log("\n  Need an HTTPS address first?");
+    await setupRemote();
+    return;
+  }
   if (choice === "1") {
     console.log("\n  In ChatGPT Desktop, go to Settings > MCP servers.");
     console.log("  Add a STDIO server and use these settings, then restart the app.\n");

@@ -6,7 +6,8 @@
 
 | Client | Connection | Interactive widgets |
 | --- | --- | --- |
-| [ChatGPT with custom apps](https://developers.openai.com/plugins/deploy/connect-chatgpt) | HTTPS with Streamable HTTP and OAuth. Desktop sessions with local MCP can also use stdio | Supported on ChatGPT surfaces that render MCP Apps. Local tool access alone does not guarantee widget rendering |
+| [ChatGPT Plugins](https://developers.openai.com/plugins/deploy/connect-chatgpt) | HTTPS with Streamable HTTP and OAuth | Supported on ChatGPT surfaces that render MCP Apps |
+| [ChatGPT Desktop with local MCP settings](https://learn.chatgpt.com/docs/extend/mcp) | Local stdio when **MCP servers** appears in Settings | Depends on the client surface |
 | [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) | Local stdio on macOS and Windows | Supported by Claude Desktop hosts with MCP Apps |
 | [Claude web](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | HTTPS with Streamable HTTP and OAuth | Supported for interactive connectors when enabled |
 | [Codex CLI and IDE](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) | Local stdio or Streamable HTTP | Use the text workflow. Widget rendering is not required |
@@ -15,9 +16,9 @@ For remote clients, deploy the [authenticated HTTPS endpoint](./self-hosting.md)
 
 ## ChatGPT
 
-**Desktop with local MCP:** run `npm run client -- config` to print the command and arguments for your installation. Add it as a STDIO server in **Settings → MCP servers**, then restart the app. Use a local session with MCP access.
+**If you see Plugins:** open **Plugins → + → Add custom MCP server**. Under **Connection**, paste your Current Phase HTTPS MCP URL (for example, `https://mcp.example.com/mcp`). Configure OAuth, select **Create as a plugin** and sign in. The **+** and creation options depend on your account and workspace permissions. [Set up the HTTPS endpoint](./self-hosting.md) · [OpenAI's Plugins instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
-**Web:** deploy your [remote MCP endpoint](./self-hosting.md), then add its HTTPS URL using the [ChatGPT connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt). Availability depends on your plan and workspace permissions.
+**If you see MCP servers in ChatGPT Desktop Settings:** run `npm run client -- config` to print the command and arguments for your installation. Add a STDIO server with those details, save, then select **Restart**. [OpenAI's local desktop setup](https://learn.chatgpt.com/docs/extend/mcp)
 
 ## Claude
 

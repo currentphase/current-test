@@ -122,9 +122,11 @@ npm run setup
 
 | Assistant | What to do |
 | --- | --- |
-| ChatGPT Desktop with local MCP | Run `npm run client -- config`. Add the printed command and arguments in **Settings → MCP servers** as a STDIO server. |
+| ChatGPT Desktop with **MCP servers** in Settings | Run `npm run client -- config`. Add the printed command and arguments as a STDIO server. |
 | Claude Desktop on Mac or Windows | Run `npm run client -- claude`. |
 | Codex CLI | Run `npm run client -- codex`. |
+
+If you see **Plugins** in ChatGPT, [use the HTTPS connection steps](./docs/client-setup.md#chatgpt).
 
 **3. Connect Bluesky.** Choose **Connect Bluesky now** in the menu or run `npm run connect` later. Enter your handle and a [Bluesky app password](https://bsky.app/settings/app-passwords). When you're ready to schedule posts, run `npm run worker` in a separate terminal and leave it open.
 
