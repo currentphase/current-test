@@ -109,14 +109,23 @@ You'll need Git, curl, Docker with Compose, a domain pointing to the VPS and an 
 ssh USER@SERVER_IP
 ```
 
-Run these commands on the VPS.
+**On your VPS** — Wait for SSH to sign you in. Run the rest of the installation in that session. If you see `Connection closed` or your Mac prompt returns, reconnect before continuing.
 
-```bash
-git clone https://github.com/currentphase/currentphase-docker-compose.git
-cd currentphase-docker-compose
+**First installation only** — Download the Compose files on the server.
+
+```sh
+git clone https://github.com/currentphase/currentphase-docker-compose.git "$HOME/currentphase-docker-compose" &&
+cd "$HOME/currentphase-docker-compose" &&
+pwd
 ```
 
+Save the path printed by `pwd`. After reconnecting, return to that folder with `cd "$HOME/currentphase-docker-compose"`. If you installed in `/opt/current-phase/deployment`, use `cd /opt/current-phase/deployment` instead. Keep using the same folder so Compose finds your existing data.
+
 **2. Configure your server**
+
+If you already filled in `currentphase.env` on this VPS, skip to step 3. If you uploaded it to the parent directory, run `cp -n ../currentphase.env . && chmod 600 currentphase.env` first.
+
+For a new configuration, run these commands.
 
 ```bash
 cp -n currentphase.env.example currentphase.env
@@ -128,9 +137,19 @@ Enter your hostname in `CP_DOMAIN`. Copy `issuer` and `jwks_uri` from your [OAut
 
 **3. Start Current Phase**
 
-> **Already hosting a site on this VPS?** The bundled Caddy needs ports 80 and 443. If another proxy uses them, follow the [existing proxy guide](https://github.com/currentphase/currentphase-docker-compose/blob/main/configuration.md#reverse-proxies) before starting.
+**Check your folder first**
 
-Download the prebuilt image on your VPS. This works without a GitHub login. Stop if the checksum fails.
+```sh
+pwd
+ls compose.yaml currentphase.env
+docker compose config --services
+```
+
+Expect **mcp**, **worker** and **caddy** in any order. This lists available services. They haven’t started yet. With an existing proxy override, only **mcp** and **worker** may appear.
+
+If you see `no configuration file provided`, return to the folder from step 1 and repeat this check. If the file is missing, make sure you cloned the repository on the VPS.
+
+**Load the image once** — If Docker already printed `Loaded image: ghcr.io/currentphase/currentphase:0.1.0-rc.1` on this VPS, skip the download. Otherwise run this block on the VPS. Stop if the checksum fails.
 
 ```sh
 base=https://github.com/currentphase/current-test/releases/download/v0.1.0-rc.1
@@ -139,15 +158,32 @@ echo "817841602dd6103dd38d196039094c09d41170f30aec2a3d379f4e09c4a904bc  currentp
 docker load -i currentphase-amd64.tar.gz
 ```
 
-Once Docker prints **Loaded image**, start the services.
+**Choose one startup option**
 
-```bash
-docker compose up -d
-docker compose ps
-docker compose logs mcp worker
+**A · New VPS with ports 80 and 443 free** — Start all three services, including Caddy for HTTPS.
+
+```sh
+docker compose up -d --wait
 ```
 
-Wait for **healthy** next to mcp. Open the **/health** address in the logs and look for `{"status":"ok"}`. Copy the address ending in **/mcp** for your assistant. [Docker guide](https://github.com/currentphase/currentphase-docker-compose#readme)
+**B · Existing site with Caddy, Nginx or Traefik** — Keep your current proxy running. Start only the MCP server and publishing worker.
+
+```sh
+docker compose up -d --wait mcp worker
+```
+
+**Check both services** — Run this after either option.
+
+```sh
+docker compose ps
+docker compose logs --tail 30 mcp worker
+```
+
+Look for **healthy** next to mcp and **Publishing worker started** in the logs.
+
+For option B, [connect your existing proxy](https://github.com/currentphase/currentphase-docker-compose/blob/main/configuration.md#reverse-proxies) before testing the public address. Keep using `mcp worker` on startup until the bundled Caddy is disabled. The server can be healthy inside Docker while the public address is still unavailable.
+
+Open the **/health** address printed in the logs. When you see `{"status":"ok"}`, copy the address ending in **/mcp** for your assistant.
 
 **4. Connect your AI assistant**
 
