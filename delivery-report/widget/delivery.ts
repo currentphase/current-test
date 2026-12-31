@@ -60,7 +60,7 @@ function render(page: Page, append = false) {
 async function load(cursor?: string) {
   updates.cancel();
   const current = ++request;
-  feedback.textContent = "Loading delivery status…";
+  more.setAttribute("aria-busy", "true");
   more.disabled = true;
   try {
     const args = single ? { post_id: single }
@@ -76,6 +76,8 @@ async function load(cursor?: string) {
       feedback.textContent = "Unable to load delivery status. Try refreshing";
       more.disabled = false;
     }
+  } finally {
+    if (current === request) more.removeAttribute("aria-busy");
   }
 }
 
@@ -83,6 +85,7 @@ accounts.onchange = status.onchange = () => void load();
 element("refresh").onclick = () => { updates.reset(); void load(); };
 more.onclick = () => { if (before) void load(before); };
 app.ontoolresult = result => {
+  more.removeAttribute("aria-busy");
   updates.reset();
   request++;
   let page = result.structuredContent as unknown as Page | undefined;

@@ -69,7 +69,7 @@ function render(page: Page, thumbnails: Record<string, string>, append: boolean)
 
 async function load(before?: string) {
   const id = ++request;
-  feedback.textContent = "Loading images…";
+  more.setAttribute("aria-busy", "true");
   more.disabled = true;
   try {
     const result = await app.callServerTool({
@@ -87,6 +87,8 @@ async function load(before?: string) {
       feedback.textContent = "Unable to load images. Try again";
       more.disabled = false;
     }
+  } finally {
+    if (id === request) more.removeAttribute("aria-busy");
   }
 }
 
@@ -96,6 +98,7 @@ format.onchange = () => void load();
 more.onclick = () => { if (next) void load(next); };
 
 app.ontoolresult = result => {
+  more.removeAttribute("aria-busy");
   const page = result.structuredContent as unknown as Page | undefined;
   if (result.isError || !page?.assets) {
     feedback.textContent = "Unable to open the media library";

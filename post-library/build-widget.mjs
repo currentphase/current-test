@@ -10,7 +10,8 @@ const [template, style, bundle] = await Promise.all([
     write: false, format: "iife", platform: "browser", target: "es2022" }),
 ]);
 const icons = await platformIconStyles();
-let html = template.replace("<!--styles-->", () => `<style>${style}${icons}</style>`)
+const motion = await read("../scripts/widget-motion.css");
+let html = template.replace("<!--styles-->", () => `<style>${style}${icons}\n${motion}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
 for (const [file, type] of [["copy.svg", "image/svg+xml"], ["calendar.svg", "image/svg+xml"], ["current-phase.svg", "image/svg+xml"], ["onest-variable.woff2", "font/woff2"]]) {
   const bytes = await readFile(new URL(`./assets/${file}`, import.meta.url));

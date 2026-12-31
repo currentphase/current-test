@@ -95,11 +95,16 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
       const number = document.createElement("strong");
       number.textContent = String(date.getDate());
       button.append(weekday, number, amount);
-      button.onclick = () => { feedback.textContent = ""; selected = date; render(); };
+      button.onclick = () => {
+        feedback.textContent = "";
+        selected = date;
+        if (dayKey(weekStart(date)) !== dayKey(week)) navigate(date);
+        else render();
+      };
       cells.push(button);
     }
     days.replaceChildren(...cells);
-    if (occupied) cells.find(cell => cell.dataset.day === occupied)?.focus();
+    if (occupied) cells.find(cell => cell.dataset.day === occupied)?.focus({ preventScroll: true });
 
     element("selected").textContent = dayLabel.format(selected);
     const events = byDay.get(active) ?? [];
@@ -155,13 +160,16 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
 
   async function load(after?: string) {
     const id = ++request;
-    if (!after) {
+    loading = true;
+    more.disabled = true;
+    element("calendar").setAttribute("aria-busy", "true");
+    // Keep the current agenda mounted until its replacement arrives.
+    if (!days.childElementCount || (editor && !after && !days.querySelector(`[data-day="${dayKey(selected)}"]`))) {
+      feedback.textContent = "";
       entries = [];
       nextAfter = null;
+      render();
     }
-    loading = true;
-    feedback.textContent = "Loading publications…";
-    render();
     try {
       const result = await app.callServerTool({
         name: "update_publication_calendar",
@@ -174,15 +182,23 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
       if (id !== request) return;
       const page = result.structuredContent as Page | undefined;
       if (result.isError || !page?.posts) throw new Error("Unable to load publications");
+      if (!after) entries = [];
       const seen = new Set(entries.map(post => post.id));
       entries.push(...page.posts.filter(post => !seen.has(post.id)));
       nextAfter = page.next_after;
       if (!after) setAccounts(page);
       feedback.textContent = "";
     } catch {
-      if (id === request) feedback.textContent = "Unable to load publications. Refresh to try again";
+      if (id === request) {
+        if (!after) {
+          entries = [];
+          nextAfter = null;
+        }
+        feedback.textContent = "Unable to load publications. Refresh to try again";
+      }
     } finally {
       if (id === request) {
+        element("calendar").removeAttribute("aria-busy");
         loading = false;
         render();
       }
@@ -213,6 +229,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   const proposal = options.publish_at ? new Date(options.publish_at) : null;
   const focus = proposal ?? (options.day ? new Date(options.day + "T12:00") :
     page?.custom_range ? new Date(page.from) : new Date());
+  days.replaceChildren();
   navigate(focus);
   if (editor) {
     const panel = element("panel");
@@ -244,8 +261,8 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
       try {
         await editor.confirm(date);
         if (!editor.close) {
-          panel.hidden = true;
           await load();
+          panel.hidden = true;
           feedback.textContent = "Scheduled for " + date.toLocaleString();
         }
       } catch {

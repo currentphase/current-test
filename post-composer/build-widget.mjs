@@ -26,9 +26,10 @@ const [template, style, preview, comparison, quality, card, icons, bundle] = awa
 const calendar = await read("../publishing-calendar/widget/calendar.html");
 const calendarStyle = await read("../publishing-calendar/widget/calendar.css");
 const calendarBody = calendar.split("<body>")[1].split("<!--script-->")[0];
+const motion = await read("../scripts/widget-motion.css");
 let html = template.replace("<!--calendar-->", () =>
-  `<template id="calendar-template"><style>${calendarStyle}${icons}</style>${calendarBody}</template>`).replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}
-${card}</style>`)
+  `<template id="calendar-template"><style>${calendarStyle}${icons}\n${motion}</style>${calendarBody}</template>`).replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}
+${card}\n${motion}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
 
 const nativeAssets = new URL("assets/", import.meta.resolve("@current-phase/native-preview/styles.css"));

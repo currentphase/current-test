@@ -8,7 +8,8 @@ const [template, style, bundle] = await Promise.all([
   build({ entryPoints: ["widget/library.ts"], bundle: true, minify: true,
     write: false, format: "iife", platform: "browser", target: "es2022" }),
 ]);
-let html = template.replace("<!--styles-->", () => `<style>${style}</style>`)
+const motion = await read("../scripts/widget-motion.css");
+let html = template.replace("<!--styles-->", () => `<style>${style}\n${motion}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
 for (const [file, type] of [["current-phase.svg", "image/svg+xml"], ["onest-variable.woff2", "font/woff2"]]) {
   const bytes = await readFile(new URL(`./assets/${file}`, import.meta.url));

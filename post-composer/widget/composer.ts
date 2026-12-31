@@ -169,6 +169,7 @@ element("refresh-delivery").onclick = () => { updates.reset(); void refreshDeliv
 
 function closeQualityCheck() {
   checkRequest++;
+  quality.removeAttribute("aria-busy");
   element("quality-screen").hidden = true;
   qualityReport.hidden = true;
   quality.setAttribute("aria-expanded", "false");
@@ -181,12 +182,9 @@ async function openQualityCheck() {
     closeQualityCheck();
     return;
   }
+  if (quality.hasAttribute("aria-busy")) return;
   const id = ++checkRequest;
-  element("quality-screen").hidden = false;
-  qualityReport.hidden = false;
-  element("back-to-editor").focus();
-  quality.setAttribute("aria-expanded", "true");
-  qualityReport.textContent = "Checking post…";
+  quality.setAttribute("aria-busy", "true");
   const content = {
     platform: selected.platform, text: text.value,
     ...(capabilities[selected.platform].titleLimit ? { title: title.value } : {}),
@@ -204,8 +202,14 @@ async function openQualityCheck() {
     const reports = result.structuredContent?.reports as QualityReport[] | undefined;
     if (result.isError || !reports?.length) throw new Error("Missing quality report");
     renderQualityReport(qualityReport, reports);
+    element("quality-screen").hidden = false;
+    qualityReport.hidden = false;
+    quality.setAttribute("aria-expanded", "true");
+    element("back-to-editor").focus({ preventScroll: true });
   } catch {
-    if (id === checkRequest) qualityReport.textContent = "Unable to check this post";
+    if (id === checkRequest) message("Unable to check this post", true);
+  } finally {
+    if (id === checkRequest) quality.removeAttribute("aria-busy");
   }
 }
 
@@ -219,7 +223,7 @@ function requestApproval(next: typeof action) {
   if (next) {
     element("summary").textContent = "Publish to " + selectedAccount()?.name + "?";
     confirm.textContent = "Publish now";
-    confirm.focus();
+    confirm.focus({ preventScroll: true });
   }
   render();
 }
@@ -243,11 +247,11 @@ function openSchedule(proposal: Proposal = {}) {
   mountPublicationCalendar(root, app, proposal, {
     name: target.name, platform: target.platform, text: title.value || text.value,
     allowed: state.can_publish,
-    close() { closeSchedule(); schedule.focus(); },
+    close() { closeSchedule(); schedule.focus({ preventScroll: true }); },
     async confirm(date) {
-      closeSchedule();
       action = "schedule_post";
       await submit(date);
+      closeSchedule();
       if (state.can_save) {
         action = undefined;
         render();
@@ -269,6 +273,7 @@ async function submit(date?: Date) {
     return;
   }
 
+  closeQualityCheck();
   busy = true;
   render();
   try {
@@ -350,7 +355,7 @@ account.onchange = text.oninput = title.oninput = () => {
   editTimer = window.setTimeout(preserveEditor, 250);
 };
 
-element("back-to-editor").onclick = () => { closeQualityCheck(); quality.focus(); };
+element("back-to-editor").onclick = () => { closeQualityCheck(); quality.focus({ preventScroll: true }); };
 quality.onclick = () => void openQualityCheck();
 save.onclick = () => void submit();
 publish.onclick = () => requestApproval("publish_post");

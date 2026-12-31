@@ -2,6 +2,7 @@
 !LICENSE
 !package.json
 !scripts/setup.mjs
+!scripts/widget-motion.css
 !social-connectors/
 !account-manager/
 !native-preview/

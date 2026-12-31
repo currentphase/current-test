@@ -57,7 +57,11 @@ test("the sandboxed composer validates text and schedules only after confirmatio
             platform: "bluesky", destination: "Bluesky", ready: false, text: { count: 301, limit: 300, bytes: 301 },
             issues: [{ field: "text", code: "TEXT_LIMIT", message: "Bluesky allows 300 graphemes", severity: "error" }],
           };
-          send({ id, result: { content: [], structuredContent: { reports: [entry] } } });
+          window.finishCheck = () => send({ id, result: { content: [], structuredContent: { reports: [entry] } } });
+          return;
+        }
+        if (params.name === "schedule_post") {
+          window.finishSchedule = () => send({id, result:{content:[], structuredContent:{post:{id:"p",status:"scheduled"}}}});
           return;
         }
         const post = {
@@ -104,7 +108,12 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   assert.equal(await editor.locator("#save").isEnabled(), true);
   await editor.locator("#account").selectOption("bluesky");
   await editor.locator("#text").fill("a".repeat(301));
+  const editorHeight = await editor.locator("main#composer").evaluate(node => node.offsetHeight);
   await editor.locator("#quality-check").click();
+  await page.waitForFunction(() => Boolean(window.finishCheck));
+  assert.equal(await editor.locator("#editor").isVisible(), true);
+  assert.equal(await editor.locator("main#composer").evaluate(node => node.offsetHeight), editorHeight);
+  await page.evaluate(() => window.finishCheck());
   await editor.locator("#quality-report").getByText("Needs changes").waitFor();
   assert.equal(await editor.locator("#editor").isVisible(), false);
   await editor.locator("#back-to-editor").click();
@@ -136,6 +145,10 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   assert.equal(await editor.locator("#publication-time").inputValue(), "03:04");
   assert.equal(await page.evaluate(() => window.calls.length), 0);
   await editor.locator("#schedule-confirm").click();
+  await page.waitForFunction(() => Boolean(window.finishSchedule));
+  assert.equal(await editor.locator("#panel").isVisible(), true);
+  assert.equal(await editor.locator("#schedule-confirm").isDisabled(), true);
+  await page.evaluate(() => window.finishSchedule());
   await editor.locator("#status").filter({ hasText: "Scheduled" }).waitFor();
   const calls = await page.evaluate(() => window.calls);
   assert.deepEqual(calls.map(call => call.name), ["create_post", "schedule_post"]);

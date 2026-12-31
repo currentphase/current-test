@@ -36,6 +36,7 @@ h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.035em}
 .days strong{font-size:23px;line-height:28px;font-weight:650;letter-spacing:-.035em}
 .days small{font-size:11px;line-height:14px;font-weight:600}
 .days small:empty{display:none}
+main:not(.editor) .days small:empty{display:block;height:14px}
 .days button[aria-current="date"] strong{text-decoration:underline;text-underline-offset:4px}
 .days button[aria-pressed=true]{background:#f5f5f5;color:#0b0b0b}
 .days button[aria-pressed=true] span{color:#56534e}

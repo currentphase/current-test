@@ -112,6 +112,8 @@ function renderPage(page: Page, append: boolean) {
 }
 
 async function load(before?: string) {
+  detailRequest++;
+  library.removeAttribute("aria-busy");
   const id = ++listRequest;
   const filters = before ? query : {
     search: search.value.trim() || undefined,
@@ -119,7 +121,7 @@ async function load(before?: string) {
     account_id: accounts.value || undefined,
     status: status.value || undefined,
   };
-  feedback.textContent = "Loading posts…";
+  feedback.setAttribute("aria-busy", "true");
   more.disabled = true;
   try {
     const result = await app.callServerTool({
@@ -133,26 +135,26 @@ async function load(before?: string) {
   } catch {
     if (id === listRequest) feedback.textContent = "Unable to load posts. Try again";
   } finally {
-    if (id === listRequest) more.disabled = false;
+    if (id === listRequest) {
+      more.disabled = false;
+      feedback.removeAttribute("aria-busy");
+    }
   }
 }
 
 async function openPost(postId: string) {
   const id = ++detailRequest;
   lastOpened = postId;
-  element("draft-actions").hidden = true;
-  library.hidden = true;
-  detail.hidden = false;
-  element("back").focus();
-  element("detail-heading").textContent = "Post";
-  for (const field of ["detail-meta", "body", "receipt"]) element(field).textContent = "";
-  link.hidden = true;
-  feedback.textContent = "Opening post…";
+  library.setAttribute("aria-busy", "true");
   try {
     const result = await app.callServerTool({ name: "get_publication_delivery", arguments: { post_id: postId } });
     if (id !== detailRequest) return;
     const post = result.structuredContent?.post as LibraryPost | undefined;
     if (result.isError || !post || post.id !== postId) throw new Error("Missing post");
+    library.hidden = true;
+    detail.hidden = false;
+    link.hidden = true;
+    element("back").focus({ preventScroll: true });
     element("detail-heading").textContent = post.content.title ?? "Post";
     element("detail-meta").textContent = [destination(post), statusLabel(post.status), timeLabel(post)].filter(Boolean).join(" · ");
     element("body").textContent = post.content.text;
@@ -175,6 +177,8 @@ async function openPost(postId: string) {
     feedback.textContent = "";
   } catch {
     if (id === detailRequest) feedback.textContent = "Unable to open this post";
+  } finally {
+    if (id === detailRequest) library.removeAttribute("aria-busy");
   }
 }
 
@@ -198,7 +202,7 @@ element("back").onclick = () => {
   library.hidden = false;
   feedback.textContent = "";
   Array.from(posts.querySelectorAll<HTMLButtonElement>(".entry"))
-    .find(button => button.dataset.post === lastOpened)?.focus();
+    .find(button => button.dataset.post === lastOpened)?.focus({ preventScroll: true });
 };
 
 interface Workspace extends Pick<Page, "accounts" | "platforms"> {
@@ -252,7 +256,7 @@ function showWorkspace(data: Workspace) {
   element("workspace-add").onclick = () => {
     overview.hidden = true;
     picker.hidden = false;
-    element("picker-back").focus();
+    element("picker-back").focus({ preventScroll: true });
   };
   element("provider-back").onclick = () => {
     provider.hidden = true;
@@ -302,7 +306,7 @@ function showWorkspace(data: Workspace) {
       }));
       element("connect-command").textContent =
         ["docker compose exec mcp node mcp-server/dist/accounts.js connect", option.id, target].filter(Boolean).join(" ");
-      element("provider-back").focus();
+      element("provider-back").focus({ preventScroll: true });
     };
     item.append(card);
     networksList.append(item);
@@ -318,6 +322,8 @@ function showWorkspace(data: Workspace) {
       if (id === listRequest) feedback.textContent = "Unable to refresh accounts";
     }
   };
+  feedback.removeAttribute("aria-busy");
+  library.removeAttribute("aria-busy");
   listRequest++;
   detailRequest++;
   library.hidden = detail.hidden = element("title").hidden = element("all-accounts").hidden = true;
@@ -358,7 +364,7 @@ function showWorkspace(data: Workspace) {
         element("workspace-profile").hidden = true;
         element("account-list").hidden = false;
         feedback.textContent = "";
-        button.focus();
+        button.focus({ preventScroll: true });
       };
       const heading = element("profile-heading");
       heading.dataset.platform = account.platform;
@@ -396,11 +402,11 @@ function showWorkspace(data: Workspace) {
       add("calendar", "Calendar", "Plan the week", () =>
         workspacePrompt("Open the weekly calendar using open_publication_calendar for " + target));
       add("posts", "Published posts", "Review publication history", () => browse("published"));
-      back.focus();
+      back.focus({ preventScroll: true });
     };
     const browse = async (status: string) => {
       const id = ++listRequest;
-      feedback.textContent = "Loading posts…";
+      feedback.setAttribute("aria-busy", "true");
       try {
         const result = await app.callServerTool({ name: "open_post_library", arguments: { account_id: account.id, status } });
         if (id !== listRequest) return;
@@ -410,9 +416,11 @@ function showWorkspace(data: Workspace) {
         element("workspace").hidden = true;
         element("title").hidden = element("all-accounts").hidden = library.hidden = false;
         element("all-accounts").onclick = () => showWorkspace(data);
-        element("all-accounts").focus();
+        element("all-accounts").focus({ preventScroll: true });
       } catch {
         if (id === listRequest) feedback.textContent = "Unable to load posts. Try again";
+      } finally {
+        if (id === listRequest) feedback.removeAttribute("aria-busy");
       }
     };
     row.append(button);
@@ -432,6 +440,8 @@ app.ontoolresult = result => {
     feedback.textContent = "Unable to open the library";
     return;
   }
+  feedback.removeAttribute("aria-busy");
+  library.removeAttribute("aria-busy");
   listRequest++;
   detailRequest++;
   library.hidden = false;

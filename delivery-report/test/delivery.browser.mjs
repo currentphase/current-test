@@ -35,7 +35,7 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
       if (method === "tools/call") {
         window.calls.push({ method, ...params });
         if (params.arguments.post_id === "one") {
-          send({ id, result: payload({ ...initial, post_id: "one", entries: [published] }) });
+          window.finishRefresh = () => send({ id, result: payload({ ...initial, post_id: "one", entries: [published] }) });
           return;
         }
         send({ id, result: payload({ ...initial, entries: [uncertain], filters: params.arguments }) });
@@ -74,6 +74,11 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
   assert.equal(await widget.locator(".delivery-footer .delivery-actions").count(), 0);
   assert.equal(await widget.locator(".delivery-info .delivery-actions #refresh").count(), 1);
   assert.equal(await widget.locator("#refresh").count(), 1);
+  const queuedHeight = await widget.locator("main").evaluate(node => node.offsetHeight);
+  await page.waitForFunction(() => Boolean(window.finishRefresh));
+  assert.equal(await widget.locator("main").evaluate(node => node.offsetHeight), queuedHeight);
+  assert.equal(await widget.locator("#feedback").textContent(), "");
+  await page.evaluate(() => window.finishRefresh());
   await widget.locator('.delivery-title[data-status="published"]').waitFor();
   assert.equal(await widget.getByRole("button", { name: "Open published post" }).count(), 1);
   const refresh = await page.evaluate(() => window.calls.at(-1));
