@@ -34,6 +34,10 @@ test("calendar browses local dates, filters accounts and loads a second page", {
       if (method === "tools/call") {
         const args = params.arguments;
         window.calls.push({ name: params.name, ...args });
+        if (params.name === "schedule_post") {
+          send({id, result:{content:[], structuredContent:{post:{id:"draft", status:"scheduled"}}}});
+          return;
+        }
         const firstWeek = args.from.startsWith("2026-03-02");
         const posts = !firstWeek ? [] : args.after ? [{ ...entry, id: "two", status: "published" }] : [entry];
         send({ id, result: { content: [], structuredContent: {
@@ -61,4 +65,20 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   assert.equal(calls[0].until, "2026-03-09T04:00:00.000Z");
   assert.equal(calls[1].after, "one");
   assert.equal(calls.at(-1).account_id, "fixture");
+
+  await page.evaluate(() => document.querySelector("iframe").contentWindow.postMessage({
+    jsonrpc: "2.0", method:"ui/notifications/tool-result", params: {content: [], structuredContent: {
+      accounts:[{id:"fixture",platform:"telegram",name:"News"}], posts:[],
+      draft:{post_id:"draft",expected_revision:3,account_id:"fixture",text:"Launch update",can_publish:true},
+      publish_at:"2099-01-02T21:00:00-05:00",
+    }},
+  }, "*"));
+  await calendar.locator("#panel").waitFor();
+  assert.equal(await calendar.locator("#publication-time").inputValue(), "21:00");
+  assert.equal(await page.evaluate(() => window.calls.some(x => x.name === "schedule_post")), false);
+  await calendar.locator("#schedule-confirm").click();
+  await calendar.locator("#feedback").filter({hasText:"Scheduled for"}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.calls.filter(x => x.name === "schedule_post")), [{
+    name:"schedule_post", post_id:"draft", expected_revision:3, confirm_publish:true, publish_at:"2099-01-03T02:00:00.000Z",
+  }]);
 });

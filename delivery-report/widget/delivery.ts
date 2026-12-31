@@ -30,7 +30,9 @@ function render(page: Page, append = false) {
     single = page.post_id;
     filters = page.filters;
     element("filters").hidden = !!single;
-    document.querySelector("h1")!.hidden = !!single;
+    element("delivery-header").hidden = !!single;
+    element("filters").parentElement!.hidden = !!single;
+    element("delivery-header").append(element("delivery-actions"));
     names = new Map(page.accounts.map(account => [account.id, `${account.name} · ${account.platform}`]));
     accounts.replaceChildren(new Option("All accounts", ""), ...Array.from(names, ([id, name]) => new Option(name, id)));
     if (filters.account_id && !names.has(filters.account_id)) {
@@ -43,6 +45,11 @@ function render(page: Page, append = false) {
   }
   const visible = new Set(Array.from(entries.children, child => (child as HTMLElement).dataset.post));
   entries.append(...page.entries.filter(entry => !visible.has(entry.id)).map(entry => renderEntry(entry, page.post, names.get(entry.account_id), openLink, feedback)));
+  if (single) {
+    const info = entries.querySelector(".delivery-info");
+    if (info) info.append(element("delivery-actions"));
+    else element("delivery-header").hidden = false;
+  }
   updates.track(single ? page.entries[0]?.status : undefined);
   before = page.next_before;
   more.hidden = !before;

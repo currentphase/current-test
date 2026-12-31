@@ -39,3 +39,9 @@ npm run test:browser
 Set `CP_BROWSER_PATH` to use an existing Chromium executable. The browser test uses a sandboxed iframe and a simulated host. It checks account selection, text limits, confirmation and the UTC timestamp without sending a real post.
 
 `src/composer.ts` defines the draft operations and accepts an account reader and draft store. The widget lives in `widget/`. The build embeds its scripts, styles, icons and Onest font in a single HTML resource. The URI changes when the widget changes. The font license is included in `assets/Onest-OFL.txt`.
+
+## Continue from chat
+
+Ask for a publication time while editing a post. The assistant passes the current `composer_id` and a proposed `schedule` to `open_post_composer`. The same weekly calendar opens when you press **Schedule**. Proposed times appear in the browser’s local time zone. **Back to editor** returns to the post without saving or scheduling it.
+
+The widget syncs edits to the self-hosted MCP process. Each user can only open their own editors. Unsaved editor sessions expire after an hour of inactivity, on server restart or when the cache of 128 editors fills up. Use **Save draft** to keep a post across restarts.

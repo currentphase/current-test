@@ -23,7 +23,11 @@ const [template, style, preview, comparison, quality, card, icons, bundle] = awa
   }),
 ]);
 
-let html = template.replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}
+const calendar = await read("../publishing-calendar/widget/calendar.html");
+const calendarStyle = await read("../publishing-calendar/widget/calendar.css");
+const calendarBody = calendar.split("<body>")[1].split("<!--script-->")[0];
+let html = template.replace("<!--calendar-->", () =>
+  `<template id="calendar-template"><style>${calendarStyle}${icons}</style>${calendarBody}</template>`).replace("<!--styles-->", () => `<style>${style}\n${preview.replace('@import "./platform-icons.css";', icons)}\n${comparison}\n${quality}
 ${card}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
 

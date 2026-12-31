@@ -43,7 +43,7 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 20);
+  assert.equal(tools.length, 21);
   assert.match(client.getInstructions(), /open_current_phase_workspace/);
   for (const tool of tools) {
     for (const stage of ["invoking", "invoked"]) {
@@ -62,7 +62,7 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   assert.match(widget.text, /Current Phase · Post composer/);
   const call = (name, args) => client.callTool({ name, arguments: args });
   const accounts = (await call("list_accounts", {})).structuredContent.accounts;
-  for (const name of ["update_publication_calendar", "get_publication_delivery"]) {
+  for (const name of ["schedule_post", "update_post_composer", "update_publication_calendar", "get_publication_delivery"]) {
     const tool = tools.find(t => t.name === name);
     assert.deepEqual(tool._meta.ui.visibility, ["app"]);
     assert.equal(tool._meta["openai/outputTemplate"], undefined);
@@ -114,6 +114,20 @@ test("a real stdio client can create, edit, schedule, cancel and delete a draft"
   assert.equal(opened.structuredContent.text, "Staged");
   assert.equal(opened.structuredContent.expected_revision, 1);
   assert.doesNotMatch(JSON.stringify(opened), /fixture-secret/);
+  const composer_id = opened.structuredContent.composer_id;
+  const schedule = {publish_at:"2099-01-01T21:00:00+04:00"};
+  const update = await call("update_post_composer", {composer_id, account_id:draft.account_id,
+    post_id:post.id, content:{...draft.content, text:"Edited in widget"}});
+  assert.equal(update.structuredContent.updated, true);
+  const quality = await call("validate_publications", {composer_id});
+  assert.equal(quality.structuredContent.reports[0].excerpt, "Edited in widget");
+  const proposed = await call("open_post_composer", {composer_id, schedule});
+  assert.equal(proposed.structuredContent.text, "Edited in widget");
+  assert.deepEqual(proposed.structuredContent.schedule, schedule);
+  const selected = await call("open_publication_calendar", {post_id: post.id, ...schedule});
+  assert.equal(selected.structuredContent.draft.text, "Hello");
+  assert.equal(selected.structuredContent.publish_at, schedule.publish_at);
+  assert.ok((await call("open_post_composer", {composer_id, schedule: {day:"2099-02-31"}})).isError);
   const original = await call("open_post_composer", { post_id: post.id, text_only: true });
   assert.equal(original.structuredContent.content.text, "Hello");
   const initial = { post_id: post.id, expected_revision: post.revision };
@@ -377,4 +391,27 @@ test("credentials are encrypted and scoped to the original account", t => {
   db.prepare("UPDATE accounts SET credentials = (SELECT credentials FROM accounts WHERE id = ?) WHERE id = ?")
     .run(draft.account_id, account.id);
   assert.throws(() => runtime.accounts.destination("other", account.id));
+});
+
+test("an unsaved editor cannot cross users or survive a restart", async t => {
+  const { runtime, permissions, draft } = fixture(t);
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  async function connect(owner) {
+    const client = new Client({name:"editor-test", version:"1"});
+    const [a,b] = InMemoryTransport.createLinkedPair();
+    await runtime.server({owner, permissions}).connect(a);
+    await client.connect(b);
+    t.after(() => client.close());
+    return args => client.callTool({name:"open_post_composer", arguments:args});
+  }
+  const first = await connect("local");
+  const staged = await first({ account_id:draft.account_id, content:draft.content });
+  const composer_id = staged.structuredContent.composer_id;
+  assert.equal(staged.structuredContent.post_id, null);
+  const other = await connect("other");
+  assert.ok((await other({composer_id, text_only:true})).isError);
+  const next = await connect("local");
+  assert.equal((await next({composer_id, schedule:{}})).structuredContent.text, "Hello");
+  const { Editors } = await import("../dist/core/editors.js");
+  assert.throws(() => new Editors().forOwner("local").read(composer_id), /expired/);
 });

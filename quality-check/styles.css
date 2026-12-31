@@ -34,3 +34,16 @@
 .quality-stats [data-status="blocked"]{--tone:#ff9a94}
 .quality-stat strong{color:var(--tone)}
 @media(max-width:440px){.quality-stat{padding:10px;font-size:12px}.quality-stat strong{font-size:23px}}
+
+.quality-button{
+  min-height:44px;background:var(--quality-soft);border:0;border-radius:14px;
+  color:#f5f5f5;font-weight:600;font-size:14px;padding:10px 16px;transition:filter .15s;
+}
+.quality-button:hover:not(:disabled){filter:brightness(1.15)}
+
+.quality-shell { --quality-soft:#252525; --quality-muted:#bcbab4; }
+.quality-heading h2{font-size:clamp(25px,4.6vw,34px);line-height:1.2;font-weight:700;letter-spacing:-.035em}
+.quality-stat strong {color:var(--tone)}
+.quality-stat[data-status="ready"]{--tone:#7de3aa}
+.quality-stat[data-status="warnings"]{--tone:#ffc876}
+.quality-stat[data-status="blocked"]{--tone:#ff9a94}

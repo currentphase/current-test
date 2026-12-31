@@ -10,15 +10,32 @@
   <main>
     <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
     <section id="workspace" class="workspace-card" hidden>
-      <div class="workspace-heading"><h2>Your social accounts</h2><span id="count" class="workspace-status"></span></div>
+      <div id="account-list">
+      <div class="workspace-toolbar"><div class="workspace-heading"><h2>Your social accounts</h2><span id="count" class="workspace-status"></span></div><button id="workspace-add" class="workspace-add" type="button">Add account</button></div>
       <p id="hint"></p>
-      <div id="connect-help" hidden>
-        <p>Run this in your Compose directory on the server. Enter the credential at the hidden prompt.</p>
-        <code>docker compose exec mcp node mcp-server/dist/accounts.js connect PLATFORM TARGET</code>
-        <p>Replace PLATFORM and TARGET with your provider and destination. Omit TARGET if your provider has none.</p>
-      </div>
       <ul class="workspace-accounts" id="destinations"></ul>
-      <button type="button" id="workspace-refresh">Refresh accounts</button>
+      <div class="actions workspace-controls"><button type="button" class="workspace-refresh" id="workspace-refresh">Refresh accounts</button></div>
+      </div>
+    <div id="workspace-profile" hidden>
+      <button id="profile-back" class="profile-back" type="button"><span class="workspace-chevron" aria-hidden="true"></span> All accounts</button>
+      <div class="profile-heading" id="profile-heading"></div>
+      <h3 class="profile-actions-title">Available actions</h3>
+      <div class="profile-actions" id="profile-actions"></div>
+    </div>
+    <div id="connect-help" class="connect-picker" hidden>
+      <button id="picker-back" class="profile-back" type="button"><span class="workspace-chevron" aria-hidden="true"></span> All accounts</button>
+      <h2 id="picker-title">Add a social account</h2>
+      <ul class="connect-networks" id="connect-networks" aria-label="Available platforms"></ul>
+    </div>
+    <div id="workspace-connect-provider" hidden>
+      <button id="provider-back" class="profile-back" type="button"><span class="workspace-chevron" aria-hidden="true"></span> All platforms</button>
+      <div id="connect-provider-heading" class="connect-provider-heading"></div>
+      <ol id="connect-guide" class="connect-guide"></ol>
+      <p class="connect-help">Run this command in the Compose directory on your server</p>
+      <code id="connect-command"></code>
+      <p class="connect-help">Enter your credential at the hidden prompt. Never paste it into chat</p>
+      <button id="check-connection" type="button" class="workspace-refresh">Check connection</button>
+    </div>
     </section>
     <button id="all-accounts" hidden>‹ All accounts</button>
     <h1 id="title">Content Library</h1>
@@ -39,6 +56,10 @@
       <button id="more" type="button" hidden>Load more</button>
     </div>
     <section id="detail" aria-labelledby="detail-heading" hidden>
+      <div id="draft-actions" hidden>
+        <button id="edit-post" type="button">Edit draft</button>
+        <button id="plan-post" type="button">Schedule</button>
+      </div>
       <button id="back" type="button">‹ Back to library</button>
       <h2 id="detail-heading" tabindex="-1">Post</h2>
       <p id="detail-meta"></p>

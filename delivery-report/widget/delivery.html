@@ -9,15 +9,21 @@
 <body>
   <main id="publication-delivery">
     <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
-    <h1>Publication delivery</h1>
+
     <p id="feedback" aria-live="polite" role="status">Opening report…</p>
     <section id="report" class="delivery-panel" hidden aria-label="Publication outcomes">
+      <div class="delivery-header" id="delivery-header">
+        <h1>Publication delivery</h1>
+        <div class="delivery-actions" id="delivery-actions">
+          <button id="refresh" class="cp-button secondary" type="button">Refresh status</button>
+        </div>
+      </div>
       <div class="toolbar">
         <div id="filters">
           <select id="account" aria-label="Filter by account"><option value="">All accounts</option></select>
           <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
         </div>
-        <button id="refresh" type="button">Refresh status</button>
+
       </div>
       <ul id="entries"></ul>
       <button id="more" type="button" hidden>Load more</button>

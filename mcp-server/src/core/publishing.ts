@@ -95,6 +95,11 @@ export class PublishingService {
     };
   }
 
+  workspacePermissions() {
+    const can_save = this.principal.permissions.has("mcp:write");
+    return { can_save, can_publish: can_save && this.principal.permissions.has("mcp:publish") };
+  }
+
   listAccounts() {
     requirePermission(this.principal, "mcp:read");
     return this.accounts.listAccounts(this.principal.owner);

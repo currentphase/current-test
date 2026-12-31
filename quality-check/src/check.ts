@@ -64,7 +64,7 @@ export class TechnicalQualityCheck {
       post_id: input.post_id ?? null,
       platform,
       destination: input.account?.name ?? null,
-      excerpt: input.post_id ? (title || text).trim().split(/\r?\n/, 1)[0]?.slice(0, 100).toWellFormed() || null : null,
+      excerpt: (title || text).trim().split(/\r?\n/, 1)[0]?.slice(0, 100).toWellFormed() || null,
       ready: !issues.some(issue => issue.severity === "error"),
       text: { count, limit, ...(bytes === undefined ? {} : { bytes }) },
       title: titleLimit ? { count: title?.trim().length ?? 0, limit: titleLimit } : null,

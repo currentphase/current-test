@@ -77,6 +77,10 @@ function buttonRow(post: Entry) {
     date.textContent = time;
     button.append(date);
   }
+  const open = document.createElement("span");
+  open.className = "open-post";
+  open.textContent = "Open post";
+  button.append(open);
   button.onclick = () => void openPost(post.id);
   row.append(button);
   return row;
@@ -136,6 +140,7 @@ async function load(before?: string) {
 async function openPost(postId: string) {
   const id = ++detailRequest;
   lastOpened = postId;
+  element("draft-actions").hidden = true;
   library.hidden = true;
   detail.hidden = false;
   element("back").focus();
@@ -151,6 +156,9 @@ async function openPost(postId: string) {
     element("detail-heading").textContent = post.content.title ?? "Post";
     element("detail-meta").textContent = [destination(post), statusLabel(post.status), timeLabel(post)].filter(Boolean).join(" · ");
     element("body").textContent = post.content.text;
+    element("draft-actions").hidden = post.status !== "draft";
+    element("edit-post").onclick = () => workspacePrompt("Open open_post_composer for post_id " + post.id);
+    element("plan-post").onclick = () => workspacePrompt("Open open_publication_calendar for post_id " + post.id);
     element("receipt").textContent = post.error_code ?? "";
     const url = post.external_url && URL.canParse(post.external_url) ? new URL(post.external_url) : null;
     if (post.status === "published" && url?.protocol === "https:" && !url.username && !url.password) {
@@ -196,6 +204,8 @@ element("back").onclick = () => {
 interface Workspace extends Pick<Page, "accounts" | "platforms"> {
   view: "accounts";
   intent?: string;
+  can_save?: boolean;
+  can_publish?: boolean;
 }
 
 function platformIcon() {
@@ -205,8 +215,98 @@ function platformIcon() {
   return icon;
 }
 
+async function workspacePrompt(prompt: string) {
+  try {
+    const result = await app.sendMessage({ role:"user", content:[{type:"text", text:prompt}] });
+    if (result.isError) throw new Error();
+  } catch {
+    feedback.textContent = "Send this request in chat — " + prompt;
+  }
+}
+
+const credentials: Record<string, [string, string]> = {
+  x: ["", "User access token with tweet.read, tweet.write and users.read"],
+  bluesky: ["HANDLE", "Bluesky app password"],
+  mastodon: ["INSTANCE_HOSTNAME", "User access token with account read and status write access"],
+  telegram: ["CHANNEL", "Telegram bot token"],
+  discord: ["", "Discord incoming webhook URL"],
+  slack: ["CHANNEL_LABEL", "Channel-bound incoming webhook URL"],
+  wordpress: ["SITE_ID", "WordPress.com OAuth token with publishing access"],
+  devto: ["", "Personal API key"],
+  hashnode: ["PUBLICATION_ID", "Personal access token with publishing access"],
+  tumblr: ["BLOG_NAME", "User OAuth token with write access"],
+  medium: ["", "Existing legacy integration token"],
+  ghost: ["GHOST_ADMIN_URL", "Admin API key"],
+};
+
 function showWorkspace(data: Workspace) {
-  element("connect-help").hidden = data.intent !== "connect" && data.accounts.length > 0;
+  const overview = element("account-list");
+  const picker = element("connect-help");
+  const provider = element("workspace-connect-provider");
+  overview.hidden = false;
+  provider.hidden = element("workspace-profile").hidden = true;
+  picker.hidden = data.intent !== "connect" && data.accounts.length > 0;
+  element("picker-back").hidden = !data.accounts.length;
+  element("picker-back").onclick = () => { picker.hidden = true; overview.hidden = false; };
+  element("workspace-add").hidden = !data.accounts.length;
+  element("workspace-add").onclick = () => {
+    overview.hidden = true;
+    picker.hidden = false;
+    element("picker-back").focus();
+  };
+  element("provider-back").onclick = () => {
+    provider.hidden = true;
+    overview.hidden = !!data.accounts.length;
+    picker.hidden = false;
+  };
+  element("check-connection").onclick = () => element("workspace-refresh").click();
+  const networksList = element("connect-networks");
+  networksList.replaceChildren();
+  for (const option of data.platforms) {
+    const setup = credentials[option.id];
+    if (!setup) continue;
+    const [target, credential] = setup;
+    const item = document.createElement("li");
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "connect-network";
+    card.dataset.platform = option.id;
+    const identity = document.createElement("span");
+    identity.className = "workspace-identity";
+    const name = document.createElement("strong");
+    name.textContent = option.name;
+    const description = document.createElement("small");
+    const count = data.accounts.filter(account => account.platform === option.id).length;
+    description.textContent = count ? count + " connected" : "Connect account";
+    identity.append(name, description);
+    const chevron = document.createElement("span");
+    chevron.className = "workspace-chevron";
+    card.append(platformIcon(), identity, chevron);
+    card.onclick = () => {
+      picker.hidden = overview.hidden = true;
+      provider.hidden = false;
+      const heading = element("connect-provider-heading");
+      heading.dataset.platform = option.id;
+      const title = document.createElement("h2");
+      title.textContent = "Add " + option.name;
+      heading.replaceChildren(platformIcon(), title);
+      const guide = element("connect-guide");
+      const steps = [credential, ...(target ? ["Replace " + target + " with your " + target.toLowerCase().replaceAll("_", " ")] : [])];
+      guide.replaceChildren(...steps.map((step, index) => {
+        const row = document.createElement("li");
+        const number = document.createElement("span");
+        number.className = "connect-step-index";
+        number.textContent = String(index + 1);
+        row.append(number, index ? step : "Get your " + step);
+        return row;
+      }));
+      element("connect-command").textContent =
+        ["docker compose exec mcp node mcp-server/dist/accounts.js connect", option.id, target].filter(Boolean).join(" ");
+      element("provider-back").focus();
+    };
+    item.append(card);
+    networksList.append(item);
+  }
   element("workspace-refresh").onclick = async () => {
     const id = ++listRequest;
     try {
@@ -225,8 +325,8 @@ function showWorkspace(data: Workspace) {
   feedback.textContent = "";
   const count = data.accounts.length;
   element("count").hidden = !count;
-  element("count").textContent = count + " connected";
-  element("hint").textContent = count ? "Select an account to see its posts" :
+  element("count").textContent = "Connected";
+  element("hint").textContent = count ? "Select an account to see available actions" :
     "No accounts yet. Connect your first account on the server, then reopen this view";
   const networks = new Map(data.platforms.map(platform => [platform.id, platform.name]));
   const rows = data.accounts.map(account => {
@@ -243,12 +343,66 @@ function showWorkspace(data: Workspace) {
     identity.append(name, platform);
     const arrow = document.createElement("span");
     arrow.className = "workspace-chevron";
-    button.append(platformIcon(), identity, arrow);
-    button.onclick = async () => {
+    const avatar = document.createElement("span");
+    avatar.className = "workspace-avatar";
+    const face = document.createElement("span");
+    face.className = "workspace-avatar-face";
+    face.textContent = Array.from(account.name.replace(/^@/, ""))[0]?.toUpperCase() ?? "";
+    avatar.append(face, platformIcon());
+    button.append(avatar, identity, arrow);
+    button.onclick = () => {
+      element("account-list").hidden = true;
+      element("workspace-profile").hidden = false;
+      const back = element("profile-back");
+      back.onclick = () => {
+        element("workspace-profile").hidden = true;
+        element("account-list").hidden = false;
+        feedback.textContent = "";
+        button.focus();
+      };
+      const heading = element("profile-heading");
+      heading.dataset.platform = account.platform;
+      const title = document.createElement("h2");
+      title.textContent = account.name;
+      const info = identity.cloneNode(false) as HTMLElement;
+      info.append(title, platform.cloneNode(true));
+      heading.replaceChildren(avatar.cloneNode(true), info, element("count").cloneNode(true));
+      heading.lastElementChild!.removeAttribute("id");
+      const actions = element("profile-actions");
+      actions.replaceChildren();
+      function add(icon: string, label: string, detail: string, invoke: () => void) {
+        const button = document.createElement("button");
+        button.className = "profile-action";
+        const symbol = document.createElement("span");
+        symbol.className = "action-icon " + icon;
+        symbol.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("span");
+        copy.className = "workspace-identity";
+        const name = document.createElement("strong");
+        name.textContent = label;
+        const description = document.createElement("small");
+        description.textContent = detail;
+        copy.append(name, description);
+        button.append(symbol, copy);
+        button.onclick = invoke;
+        actions.append(button);
+      }
+      const target = "account_id " + account.id;
+      if (data.can_save) add("create", "Create a post", "Draft and edit new content", () =>
+        workspacePrompt("Open open_post_composer for " + target));
+      if (data.can_publish) add("calendar", "Plan a post", "Choose content and a time", () =>
+        workspacePrompt("Prepare a post with open_post_composer for " + target + " and open its calendar for confirmation"));
+      add("posts", "Drafts", "View saved posts", () => browse("draft"));
+      add("calendar", "Calendar", "Plan the week", () =>
+        workspacePrompt("Open the weekly calendar using open_publication_calendar for " + target));
+      add("posts", "Published posts", "Review publication history", () => browse("published"));
+      back.focus();
+    };
+    const browse = async (status: string) => {
       const id = ++listRequest;
       feedback.textContent = "Loading posts…";
       try {
-        const result = await app.callServerTool({ name: "open_post_library", arguments: { account_id: account.id } });
+        const result = await app.callServerTool({ name: "open_post_library", arguments: { account_id: account.id, status } });
         if (id !== listRequest) return;
         const page = result.structuredContent as unknown as Page;
         if (result.isError || !page?.posts || page.filters.account_id !== account.id) throw new Error("Missing page");

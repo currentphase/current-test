@@ -48,7 +48,6 @@ h1,h2,h3,p { margin:0; }
 #summary { overflow-wrap:anywhere; }
 .composer-controls { margin-top:9px; }
 #review { display:grid; gap:12px; margin-top:12px; }
-#when { margin-top:6px; width:100%; min-height:44px; padding:8px; border:1px solid #444; border-radius:10px; background:#252525; color:#fff; }
 :focus-visible { outline:2px solid #80baff; outline-offset:2px; }
 @media(max-width:440px) {
   #composer { padding:13px; }
@@ -57,3 +56,8 @@ h1,h2,h3,p { margin:0; }
   .destination-bar { gap:6px; }
   .cp-button { padding:8px 9px; font-size:12px; }
 }
+
+#composer:has(#quality-screen:not([hidden])) { padding:clamp(16px,3.2vw,24px); color:#f5f5f5; }
+#composer:has(#quality-screen:not([hidden])) .cp-status { visibility:hidden; }
+#composer:has(#quality-screen:not([hidden])) :is(#editor,#comparison) { display:none; }
+#quality-screen #quality-report { margin:0; }

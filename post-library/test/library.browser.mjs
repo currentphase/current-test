@@ -73,6 +73,9 @@ test("the mobile library searches, paginates and opens full post details", { tim
     }},
   }, "*"));
   await library.locator("#connect-help").waitFor();
+  await library.locator(".connect-network").click();
+  assert.match(await library.locator("#connect-command").textContent(), /connect bluesky HANDLE$/);
+  await library.locator("#provider-back").click();
   await page.evaluate(() => window.showAccounts([]));
   await library.locator("#hint").filter({ hasText: "No accounts" }).waitFor();
   await page.evaluate(() => window.showAccounts([{ id: "a", name: "<b>News</b>", platform: "bluesky" }]));
@@ -82,11 +85,13 @@ test("the mobile library searches, paginates and opens full post details", { tim
   assert.equal(await card.locator("strong").textContent(), "<b>News</b>");
   assert.match(await card.locator(".platform-icon").evaluate(el => getComputedStyle(el, "::before").maskImage), /data:image/);
   await card.click();
+  await library.locator("#profile-heading").waitFor();
+  await library.getByRole("button", {name:/Drafts.*View saved posts/}).click();
   await library.locator("#all-accounts").waitFor();
   assert.equal(await library.locator("#account").inputValue(), "a");
   const selected = await page.evaluate(() => window.calls.at(-1));
   assert.equal(selected.name, "open_post_library");
-  assert.deepEqual(selected.arguments, { account_id: "a" });
+  assert.deepEqual(selected.arguments, { account_id: "a", status:"draft" });
   await library.locator("#all-accounts").click();
   await card.waitFor();
   assert.equal(await library.locator("#connect-help").isVisible(), false);

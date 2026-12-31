@@ -1,3 +1,4 @@
+import { mountPublicationCalendar, type Proposal } from "../../publishing-calendar/widget/mount.js";
 import { receiptUpdates, renderEntry } from "../../delivery-report/widget/card.js";
 import { deliveryEntry, outcomes, type DeliveryPost } from "../../delivery-report/src/report.js";
 import { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
@@ -9,6 +10,8 @@ import type { QualityReport } from "@current-phase/quality-check";
 import type { EditablePost, PostComposer } from "../src/composer.js";
 
 type State = ReturnType<PostComposer<EditablePost>["open"]> & {
+  composer_id?: string;
+  schedule?: Proposal;
   compare_platforms?: boolean;
   can_save: boolean;
   can_publish: boolean;
@@ -26,7 +29,7 @@ const schedule = element<HTMLButtonElement>("schedule");
 const publish = element<HTMLButtonElement>("publish");
 const confirm = element<HTMLButtonElement>("confirm");
 const review = element("review");
-const when = element<HTMLInputElement>("when");
+const controls = element("schedule-controls");
 const feedback = element("feedback");
 const receipt = element("publication-delivery");
 const updates = receiptUpdates(() => void refreshDelivery());
@@ -89,7 +92,7 @@ function render() {
   publish.disabled = schedule.disabled = locked || !valid || !titleValid || !state.can_publish;
   confirm.disabled = busy || !valid || !titleValid;
   element<HTMLButtonElement>("cancel").disabled = busy;
-  when.disabled = busy;
+
   element("status").textContent = !state.can_save ? "Read only" : saved ? "Draft" : "Unsaved";
 }
 
@@ -166,6 +169,7 @@ element("refresh-delivery").onclick = () => { updates.reset(); void refreshDeliv
 
 function closeQualityCheck() {
   checkRequest++;
+  element("quality-screen").hidden = true;
   qualityReport.hidden = true;
   quality.setAttribute("aria-expanded", "false");
 }
@@ -178,20 +182,22 @@ async function openQualityCheck() {
     return;
   }
   const id = ++checkRequest;
+  element("quality-screen").hidden = false;
   qualityReport.hidden = false;
+  element("back-to-editor").focus();
   quality.setAttribute("aria-expanded", "true");
   qualityReport.textContent = "Checking post…";
   const content = {
     platform: selected.platform, text: text.value,
     ...(capabilities[selected.platform].titleLimit ? { title: title.value } : {}),
   };
-  const date = action === "schedule_post" && when.value ? new Date(when.value) : null;
+
   try {
     const result = await app.callServerTool({
       name: "validate_publications",
       arguments: {
         account_id: selected.id, content,
-        ...(date && Number.isFinite(date.getTime()) ? { publish_at: date.toISOString() } : {}),
+
       },
     });
     if (id !== checkRequest) return;
@@ -211,25 +217,53 @@ function requestApproval(next: typeof action) {
   element("actions").hidden = !!next;
   message("");
   if (next) {
-    const scheduled = next === "schedule_post";
-    element("summary").textContent = `${scheduled ? "Schedule" : "Publish"} to ${selectedAccount()?.name}?`;
-    element("time").hidden = !scheduled;
-    element("timezone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    confirm.textContent = scheduled ? "Confirm schedule" : "Publish now";
-    if (scheduled) when.focus();
-    else confirm.focus();
+    element("summary").textContent = "Publish to " + selectedAccount()?.name + "?";
+    confirm.textContent = "Publish now";
+    confirm.focus();
   }
   render();
 }
 
-async function submit() {
+function closeSchedule() {
+  controls.hidden = true;
+  controls.shadowRoot?.replaceChildren();
+  element("composer").hidden = false;
+  schedule.setAttribute("aria-expanded", "false");
+}
+
+function openSchedule(proposal: Proposal = {}) {
+  const target = selectedAccount();
+  if (!target || schedule.disabled) return;
+  closeQualityCheck();
+  const root = controls.shadowRoot ?? controls.attachShadow({mode: "open"});
+  root.replaceChildren(element<HTMLTemplateElement>("calendar-template").content.cloneNode(true));
+  controls.hidden = false;
+  element("composer").hidden = true;
+  schedule.setAttribute("aria-expanded", "true");
+  mountPublicationCalendar(root, app, proposal, {
+    name: target.name, platform: target.platform, text: title.value || text.value,
+    allowed: state.can_publish,
+    close() { closeSchedule(); schedule.focus(); },
+    async confirm(date) {
+      closeSchedule();
+      action = "schedule_post";
+      await submit(date);
+      if (state.can_save) {
+        action = undefined;
+        render();
+      }
+    },
+  });
+}
+
+async function submit(date?: Date) {
   const selected = selectedAccount();
   if (!selected || busy || !state.can_save || (action && !state.can_publish)) return;
   const { titleLimit } = capabilities[selected.platform];
   const heading = title.value.trim();
   const content = { platform: selected.platform, text: text.value.trim(), ...(titleLimit ? { title: heading } : {}) };
   if (!measureText(selected.platform, content.text).valid || (titleLimit && (!heading || heading.length > titleLimit))) return;
-  const date = action === "schedule_post" ? new Date(when.value) : null;
+
   if (date && !(date.getTime() > Date.now())) {
     message("Choose a future time", true);
     return;
@@ -254,6 +288,8 @@ async function submit() {
       state.saved_title = post.content.title ?? "";
     }
     if (!action) {
+      clearTimeout(editTimer);
+      preserveEditor();
       message("Draft saved");
       return;
     }
@@ -288,16 +324,37 @@ async function submit() {
   }
 }
 
+let editTimer: number;
+let sync = Promise.resolve();
+function preserveEditor() {
+  const target = selectedAccount();
+  const id = state.composer_id;
+  if (!id || !target || !state.can_save) return;
+  const args = {
+    composer_id: id, account_id: target.id, ...(state.post_id && {post_id: state.post_id}),
+    content: { platform: target.platform, text: text.value, ...(capabilities[target.platform].titleLimit && {title: title.value}) },
+  };
+  sync = sync.then(async () => {
+    const response = await app.callServerTool({name: "update_post_composer", arguments: args});
+    if (response.isError) throw new Error();
+  }).catch(() => {
+    if (state.composer_id === id) message("Could not sync edits. Save your draft before continuing in chat", true);
+  });
+}
+
 account.onchange = text.oninput = title.oninput = () => {
   closeQualityCheck();
   editorMessage();
   render();
+  clearTimeout(editTimer);
+  editTimer = window.setTimeout(preserveEditor, 250);
 };
-when.oninput = closeQualityCheck;
+
+element("back-to-editor").onclick = () => { closeQualityCheck(); quality.focus(); };
 quality.onclick = () => void openQualityCheck();
 save.onclick = () => void submit();
 publish.onclick = () => requestApproval("publish_post");
-schedule.onclick = () => requestApproval("schedule_post");
+schedule.onclick = () => openSchedule();
 element("cancel").onclick = () => requestApproval(undefined);
 confirm.onclick = () => {
   if (action) void submit();
@@ -310,6 +367,9 @@ function createKey() {
 
 app.ontoolresult = result => {
   if (busy) return;
+  closeSchedule();
+  closeQualityCheck();
+  clearTimeout(editTimer);
   updates.reset();
   receiptRequest++;
   receiptId = undefined;
@@ -327,6 +387,16 @@ app.ontoolresult = result => {
     return;
   }
   showComposer(data);
+  if (data.composer_id) {
+    void app.updateModelContext({ structuredContent: {
+      composer_id: data.composer_id, account_id: data.account_id, post_id: data.post_id,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    } }).catch(() => { /* The tool result also carries the editor ID for older hosts. */ });
+  }
+  if (data.schedule && !editor.hidden) {
+    if (schedule.disabled) message("Choose a connected account and check the draft before scheduling", true);
+    else openSchedule(data.schedule);
+  }
 };
 app.onhostcontextchanged = context => {
   if (context.theme) document.documentElement.dataset.theme = context.theme;

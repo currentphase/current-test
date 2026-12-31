@@ -74,5 +74,8 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
     stat.append(count, label);
     stats.append(stat);
   }
-  root.replaceChildren(stats, ...cards);
+  const total = doc.createElement("p");
+  total.className = "quality-muted";
+  total.textContent = reports.length + " checked";
+  root.replaceChildren(total, stats, ...cards);
 }

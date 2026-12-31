@@ -8,7 +8,7 @@
 </head>
 <body>
   <main>
-    <div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div>
+    <header><div class="brand"><img src="assets/current-phase.svg" alt="">Current Phase</div><button id="back-editor" type="button" hidden>‹ Back to editor</button></header>
     <h1 class="visually-hidden">Publishing calendar</h1>
     <p id="feedback" role="status" aria-live="polite">Opening calendar…</p>
     <div id="calendar" hidden>
@@ -24,6 +24,21 @@
         <button id="refresh" type="button">Refresh</button>
       </div>
       <nav id="days" class="days" aria-label="Days of the week"></nav>
+      <section id="panel" class="panel" hidden>
+        <div class="post-summary">
+          <span class="platform-icon" id="network"></span>
+          <div class="copy"><strong id="destination" class="ellipsis"></strong><p id="excerpt"></p></div>
+        </div>
+        <div class="schedule-fields">
+          <div class="summary-date"><h2 id="schedule-day"></h2><p id="schedule-zone"></p></div>
+          <label class="time-field">
+            <input id="publication-time" type="text" inputmode="numeric" autocomplete="off" placeholder="HH:MM"
+              required pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" aria-label="Time (24-hour)">
+            <span>24h</span>
+          </label>
+        </div>
+        <button id="schedule-confirm" type="button" class="primary">Schedule post</button>
+      </section>
       <section class="agenda" aria-labelledby="selected">
         <h2 id="selected"></h2>
         <ul id="posts"></ul>

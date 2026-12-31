@@ -13,6 +13,12 @@
       <span id="status" class="cp-status">Post composer</span>
     </header>
     <p id="feedback" role="status" aria-live="polite">Opening composer…</p>
+    <section class="quality-shell" id="quality-screen" hidden>
+      <div class="quality-heading"><h2>Quality Check</h2>
+        <button class="quality-button" id="back-to-editor" type="button">Back to editor</button>
+      </div>
+      <section id="quality-report" aria-label="Technical checks" aria-live="polite" hidden></section>
+    </section>
     <section id="editor" hidden>
       <div class="destination-bar"><div class="destination-select">
         <span id="logo" aria-hidden="true"></span>
@@ -27,17 +33,13 @@
         <span id="limit" aria-live="polite"></span>
         <span id="counter" class="counter-line"></span>
       </div>
-      <section id="quality-report" aria-label="Technical checks" aria-live="polite" hidden></section>
       <div class="composer-controls"><div class="composer-actions" id="actions">
         <button class="cp-button secondary" id="save" type="button">Save draft</button>
-        <button class="cp-button secondary" id="schedule" type="button">Schedule</button>
+        <button class="cp-button secondary" id="schedule" aria-controls="schedule-controls" aria-expanded="false" type="button">Schedule</button>
         <button id="publish" class="cp-button primary" type="button">Publish</button>
       </div></div>
       <section id="review" aria-label="Review publication" hidden>
         <p id="summary"></p>
-        <label id="time" hidden>Local time <span id="timezone"></span>
-          <input type="datetime-local" id="when">
-        </label>
         <div class="composer-actions">
           <button class="cp-button secondary" type="button" id="cancel">Cancel</button>
           <button type="button" class="cp-button primary" id="confirm">Confirm</button>
@@ -50,6 +52,8 @@
     </section>
     <section id="comparison" aria-label="Platform comparison" hidden></section>
   </main>
+  <section id="schedule-controls" aria-label="Publication calendar" hidden></section>
+  <!--calendar-->
   <!--script-->
 </body>
 </html>

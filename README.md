@@ -242,7 +242,7 @@ Back in chat, ask **List my connected social accounts**. If the account is missi
 
 > Show my connected accounts and draft a launch announcement for one of them. Let me review it before publishing
 
-To schedule it, review the draft, choose a date and time, and confirm. In a text-only client, ask the assistant to show the draft and confirm the time before scheduling.
+To schedule it, choose **Schedule** or ask for a time in chat. Check the date, time and time zone in the calendar, then select **Schedule post**. Use a client with interactive widgets to confirm a scheduled post.
 
 ## Tech stack
 

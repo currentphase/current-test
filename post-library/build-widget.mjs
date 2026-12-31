@@ -12,7 +12,7 @@ const [template, style, bundle] = await Promise.all([
 const icons = await platformIconStyles();
 let html = template.replace("<!--styles-->", () => `<style>${style}${icons}</style>`)
   .replace("<!--script-->", () => `<script>${bundle.outputFiles[0].text}</script>`);
-for (const [file, type] of [["current-phase.svg", "image/svg+xml"], ["onest-variable.woff2", "font/woff2"]]) {
+for (const [file, type] of [["copy.svg", "image/svg+xml"], ["calendar.svg", "image/svg+xml"], ["current-phase.svg", "image/svg+xml"], ["onest-variable.woff2", "font/woff2"]]) {
   const bytes = await readFile(new URL(`./assets/${file}`, import.meta.url));
   html = html.replaceAll(`assets/${file}`, `data:${type};base64,${bytes.toString("base64")}`);
 }

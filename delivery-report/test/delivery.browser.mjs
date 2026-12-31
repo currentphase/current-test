@@ -71,7 +71,9 @@ test("mobile report distinguishes receipts, refreshes and opens only a provider 
     } } },
   }, "*"));
   await widget.locator('.delivery-title[data-status="queued"]').waitFor();
-  assert.equal(await widget.locator(".delivery-actions").count(), 0);
+  assert.equal(await widget.locator(".delivery-footer .delivery-actions").count(), 0);
+  assert.equal(await widget.locator(".delivery-info .delivery-actions #refresh").count(), 1);
+  assert.equal(await widget.locator("#refresh").count(), 1);
   await widget.locator('.delivery-title[data-status="published"]').waitFor();
   assert.equal(await widget.getByRole("button", { name: "Open published post" }).count(), 1);
   const refresh = await page.evaluate(() => window.calls.at(-1));

@@ -40,6 +40,10 @@ test("the sandboxed composer validates text and schedules only after confirmatio
         send({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: state } });
       }
       if (method === "tools/call") {
+        if (params.name === "update_publication_calendar") {
+          send({id, result:{content:[], structuredContent:{accounts:state.accounts, posts:[], next_after:null}}});
+          return;
+        }
         window.calls.push(params);
         if (["publish_post", "get_publication_delivery"].includes(params.name)) {
           const sent = params.name === "get_publication_delivery";
@@ -89,6 +93,9 @@ test("the sandboxed composer validates text and schedules only after confirmatio
     await editor.locator("#account").selectOption(platform);
     assert.equal(await editor.locator("#editor .native-preview").getAttribute("data-network"), platform);
     assert.equal(await editor.locator("#title").isVisible(), Boolean(capabilities[platform].titleLimit));
+    const prefix = capabilities[platform].titleLimit ? "article" : ["telegram","slack","discord"].includes(platform) ? "message" : "feed";
+    assert.equal(await editor.locator("#editor .native." + prefix + "-" + platform).count(), 1);
+    assert.ok(await editor.locator("#editor .native").evaluate(el => el.scrollWidth <= el.clientWidth + 1), platform);
   }
   await editor.locator("#account").selectOption("ghost");
   await editor.locator("#text").fill("Article body");
@@ -99,6 +106,8 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   await editor.locator("#text").fill("a".repeat(301));
   await editor.locator("#quality-check").click();
   await editor.locator("#quality-report").getByText("Needs changes").waitFor();
+  assert.equal(await editor.locator("#editor").isVisible(), false);
+  await editor.locator("#back-to-editor").click();
   const inspection = await page.evaluate(() => window.calls.splice(0));
   assert.deepEqual(inspection.map(call => call.name), ["validate_publications"]);
   assert.equal(inspection[0].arguments.content.text.length, 301);
@@ -115,8 +124,18 @@ test("the sandboxed composer validates text and schedules only after confirmatio
     await telegramMessage.evaluate(el => getComputedStyle(el.parentElement).backgroundColor));
   await editor.locator("#schedule").click();
   assert.equal(await page.evaluate(() => window.calls.length), 0);
-  await editor.locator("#when").fill("2099-01-02T03:04");
-  await editor.locator("#confirm").click();
+  await editor.locator("#panel").waitFor();
+  assert.equal(await editor.locator("#days button").count(), 7);
+  assert.equal(await editor.locator(".filters").isVisible(), false);
+  assert.equal(await editor.locator(".agenda").isVisible(), false);
+  await editor.locator("#back-editor").click();
+  assert.equal(await editor.locator("#text").inputValue(), "Hello, Telegram!");
+  await page.evaluate(() => window.show({ account_id: "telegram", text: "Hello, Telegram!",
+    schedule: { publish_at: "2099-01-02T04:04:00+04:00" } }));
+  await editor.locator('[data-day="2099-01-02"][aria-pressed=true]').waitFor();
+  assert.equal(await editor.locator("#publication-time").inputValue(), "03:04");
+  assert.equal(await page.evaluate(() => window.calls.length), 0);
+  await editor.locator("#schedule-confirm").click();
   await editor.locator("#status").filter({ hasText: "Scheduled" }).waitFor();
   const calls = await page.evaluate(() => window.calls);
   assert.deepEqual(calls.map(call => call.name), ["create_post", "schedule_post"]);

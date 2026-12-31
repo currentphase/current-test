@@ -1,3 +1,4 @@
+import { Editors } from "./core/editors.js";
 import { instructions, commandMetadata, type Command } from "./widget-commands.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -24,6 +25,11 @@ const postId = z.object({ post_id: z.uuid() });
 const revision = postId.extend({ expected_revision: z.int().positive() });
 const confirmed = revision.extend({ confirm_publish: z.literal(true) });
 const date = z.iso.datetime({ offset: true });
+const proposal = z.strictObject({ day: z.iso.date().optional(), publish_at: date.optional() })
+  .refine(value => !(value.day && value.publish_at), "Choose either day or publish_at");
+const appOnly = (name: Command) => ({
+  ...commandMetadata(name), ui: { visibility: ["app"] }, "openai/visibility": "private",
+});
 const cursor = z.uuid().optional().describe("Last post ID from the previous page");
 const page = {
   account_id: z.uuid().optional(),
@@ -48,7 +54,7 @@ function result(action: (metadata: Record<string, unknown>) => Record<string, un
   }
 }
 
-export function createServer(service: PublishingService, media: { list(query: MediaQuery): ReturnType<MediaLibrary["list"]> }) {
+export function createServer(service: PublishingService, media: { list(query: MediaQuery): ReturnType<MediaLibrary["list"]> }, editors = new Editors().forOwner("local")) {
   const server = new McpServer({ name: "current-phase-community", version: "0.1.0" }, { instructions });
 
   server.registerResource("quality-check", qualityResource.uri, {
@@ -62,17 +68,28 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }));
   server.registerTool("validate_publications", {
     title: "Quality Check",
-    description: "Run technical checks without saving or publishing. Provide unsaved content with a destination or up to 20 saved post IDs.",
+    description: "Run technical checks without saving or publishing. Use composer_id for the current editor. Provide unsaved content with a destination or up to 20 saved post IDs.",
     inputSchema: z.strictObject({
+      composer_id: z.uuid().optional(),
       post_ids: z.array(z.uuid()).min(1).max(20).optional(),
       content: z.strictObject({ platform: z.enum(platforms), text: z.string().max(100_000), title: z.string().max(4096).optional() }).optional(),
       account_id: z.uuid().optional(),
       publish_at: date.optional(),
-    }).refine(input => input.content ? !input.post_ids : !!input.post_ids && !input.account_id && !input.publish_at,
+    }).refine(input => input.composer_id ? !input.content && !input.post_ids && !input.account_id : input.content ? !input.post_ids : !!input.post_ids && !input.account_id && !input.publish_at,
       "Provide either unsaved content or saved post IDs"),
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: commandMetadata("validate_publications", qualityResource.uri),
-  }, input => result(() => service.validatePublications(input)));
+  }, input => result(() => {
+    if (!input.composer_id) return service.validatePublications(input);
+    const editor = editors.read(input.composer_id);
+    const current = service.openComposer(editor.input);
+    const account = current.accounts.find(a => a.id === current.account_id);
+    if (!account || current.expected_revision !== editor.revision) throw new RequestError("INVALID_INPUT", "Reopen the post and select an account");
+    return service.validatePublications({
+      content: { platform: account.platform, text: current.text, title: current.title || undefined },
+      account_id: account.id, publish_at: input.publish_at,
+    });
+  }));
 
   server.registerResource("media-library", mediaResource.uri, {
     title: "Current Phase Media Library",
@@ -110,26 +127,50 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }));
   server.registerTool("open_post_composer", {
     title: "Current Phase post composer",
-    description: "Open the interactive composer with a native preview when asked to draft, compare or preview a post. Optional content is staged without saving. Use text_only to read a saved post instead.",
+    description: "Open the interactive composer with a native preview when asked to draft, compare or preview a post. For scheduling an open post always pass composer_id and schedule to show the calendar, even with an exact time. No save or publication until confirmation. Use text_only to read a saved post instead.",
     inputSchema: z.strictObject({
       account_id: z.uuid().optional(),
       post_id: z.uuid().optional(),
       content: content.partial({ platform: true }).optional(),
       text_only: z.literal(true).optional(),
+      composer_id: z.uuid().optional(),
+      schedule: proposal.optional(),
       compare_platforms: z.literal(true).optional().describe("Only when the user explicitly asks to compare layouts across platforms"),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: commandMetadata("open_post_composer", composerResource.uri),
   }, input => result(() => {
-    if (input.text_only) {
-      if (!input.post_id || input.content || input.account_id || input.compare_platforms) {
-        throw new RequestError("INVALID_INPUT", "Use only post_id with text_only");
-      }
+    const { compare_platforms, composer_id, schedule, ...draft } = input;
+    const previous = composer_id ? editors.read(composer_id) : undefined;
+    if (previous && (input.account_id || input.post_id)) throw new RequestError("INVALID_INPUT", "Use composer_id alone to select the editor");
+    if (input.text_only && (input.content || input.account_id || compare_platforms || schedule)) {
+      throw new RequestError("INVALID_INPUT", "Use only post_id or composer_id with text_only");
+    }
+    if (!previous && input.text_only) {
+      if (!input.post_id) throw new RequestError("INVALID_INPUT", "Provide a post_id or composer_id");
       const post = service.getPost(input.post_id);
       return { post_id: post.id, content: post.content };
     }
-    const { compare_platforms, ...draft } = input;
-    return { ...service.openComposer(draft), ...(compare_platforms && { compare_platforms }) };
+    const current = service.openComposer({ ...previous?.input, ...draft });
+    if (previous && previous.revision !== current.expected_revision) throw new RequestError("INVALID_INPUT", "Reopen the updated draft");
+    if (input.text_only) return { content: previous!.input.content };
+    const id = editors.put({
+      account_id: current.account_id ?? undefined, post_id: current.post_id ?? undefined,
+      content: { text: current.text, title: current.title, platform: draft.content?.platform ?? previous?.input.content?.platform },
+    }, current.expected_revision);
+    return { ...current, composer_id: id, ...(schedule && { schedule }), ...(compare_platforms && { compare_platforms }) };
+  }));
+
+  server.registerTool("update_post_composer", {
+    description: "Preserve the editable post for follow-up requests without saving a draft",
+    inputSchema: z.strictObject({ composer_id: z.uuid(), account_id: z.uuid(), content, post_id: z.uuid().optional() }),
+    _meta: appOnly("update_post_composer"),
+  }, ({ composer_id, ...input }) => result(() => {
+    const previous = editors.read(composer_id);
+    const current = service.openComposer(input);
+    if (!current.can_save || (previous.input.post_id && previous.input.post_id !== input.post_id)) throw new RequestError("INVALID_INPUT", "Draft changed");
+    editors.put(input, current.expected_revision, composer_id);
+    return { updated: true };
   }));
 
   function register<T extends z.ZodObject>(
@@ -142,7 +183,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     server.registerTool(name, {
       description,
       inputSchema: inputSchema as z.ZodObject,
-      _meta: commandMetadata(name, name === "publish_post" ? deliveryResource.uri : undefined),
+      _meta: name === "schedule_post" ? appOnly(name) : commandMetadata(name, name === "publish_post" ? deliveryResource.uri : undefined),
       annotations: {
         readOnlyHint: readOnly,
         destructiveHint: name === "delete_draft" || name === "edit_draft",
@@ -153,6 +194,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
 
   const destinations = () => ({
     accounts: service.listAccounts(),
+    ...service.workspacePermissions(),
     platforms: platforms.map(id => ({ id, name: capabilities[id].name })),
   });
   server.registerTool("open_current_phase_workspace", {
@@ -217,11 +259,17 @@ export function createServer(service: PublishingService, media: { list(query: Me
     });
   server.registerTool("open_publication_calendar", {
     title: "Publication calendar",
-    description: "Open this interactive calendar for scheduling, publication dates or times, planning or a week overview. Use from and until for a specific range.",
-    inputSchema: openCalendarInput,
+    description: "Always open this calendar to propose a time for a saved draft with post_id and optional publish_at. Never schedule directly. For scheduling, publication dates or times, planning or a week overview. Use from and until for a specific range.",
+    inputSchema: openCalendarInput.extend({ post_id: z.uuid().optional(), ...proposal.shape }),
     annotations: readOnly,
     _meta: commandMetadata("open_publication_calendar", calendarResource.uri),
-  }, input => result(() => service.openCalendar(input)));
+  }, ({ post_id, day, publish_at, ...query }) => result(() => {
+    if (day && publish_at) throw new RequestError("INVALID_INPUT", "Choose either day or publish_at");
+    const page = service.openCalendar(query);
+    const draft = post_id ? service.openComposer({ post_id, account_id: query.account_id }) : undefined;
+    if (draft && !draft.destination_available) throw new RequestError("INVALID_INPUT", "Reconnect the draft account before scheduling");
+    return { ...page, ...(draft && { draft }), ...(day && { day }), ...(publish_at && { publish_at }) };
+  }));
   server.registerTool("update_publication_calendar", {
     description: "Refresh the publication calendar inside the existing widget",
     inputSchema: openCalendarInput,
@@ -267,7 +315,7 @@ export function createServer(service: PublishingService, media: { list(query: Me
     input => service.deleteDraft(input.post_id, input.expected_revision));
   register("publish_post", "Queue the reviewed revision and open its delivery report. Require explicit approval for immediate publication",
     confirmed.strict(), input => ({ post: service.publish(input.post_id, input.expected_revision) }));
-  register("schedule_post", "Schedule an approved draft at a future time with an explicit UTC offset",
+  register("schedule_post", "Calendar confirmation only. For future publishing open the interactive calendar first",
     confirmed.extend({ publish_at: date }).strict(),
     input => ({ post: service.publish(input.post_id, input.expected_revision, input.publish_at) }));
   register("cancel_scheduled_post", "Return a pending post to drafts before delivery begins",
