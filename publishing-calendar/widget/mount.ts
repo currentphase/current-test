@@ -1,6 +1,13 @@
-import type { App } from "@modelcontextprotocol/ext-apps/app-with-deps";
 import { dayKey, shiftDay, weekRange, weekStart } from "../src/dates.js";
 import { entryTime, type CalendarEntry } from "../src/calendar.js";
+
+interface CalendarHost {
+  openLink(request: { url: string }): Promise<unknown>;
+  callServerTool(request: { name: string; arguments: Record<string, unknown> }): Promise<{
+    structuredContent?: unknown;
+    isError?: boolean;
+  }>;
+}
 
 export interface Page {
   from: string;
@@ -22,7 +29,7 @@ interface Editor {
   confirm: (date: Date) => Promise<void>;
 }
 
-export function mountPublicationCalendar(root: Document | ShadowRoot, app: Pick<App, "callServerTool" | "openLink">,
+export function mountPublicationCalendar(root: Document | ShadowRoot, app: CalendarHost,
   options: Proposal, editor?: Editor, page?: Page) {
   const element = <T extends HTMLElement = HTMLElement>(id: string) => root.getElementById(id) as T;
   const accounts = element<HTMLSelectElement>("accounts");
@@ -165,7 +172,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Pick<
         },
       });
       if (id !== request) return;
-      const page = result.structuredContent as unknown as Page | undefined;
+      const page = result.structuredContent as Page | undefined;
       if (result.isError || !page?.posts) throw new Error("Unable to load publications");
       const seen = new Set(entries.map(post => post.id));
       entries.push(...page.posts.filter(post => !seen.has(post.id)));
