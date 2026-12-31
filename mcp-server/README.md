@@ -4,7 +4,7 @@ A self-hosted MCP server for drafting, scheduling and publishing text posts and 
 
 ## Run locally
 
-For VPS hosting, see the [repository Quickstart](../README.md#quickstart). From the repository root, `npm run setup` installs the locked dependencies and builds the MCP server and its widgets. Run `npm run connect` to connect Bluesky.
+For VPS hosting, see the [repository Quickstart](../QUICKSTART.md). From the repository root, `npm run setup` installs the locked dependencies and builds the MCP server and its widgets. Run `npm run connect` to connect Bluesky.
 
 For development, run `npm --prefix mcp-server test` from the repository root. The test suite exercises both transports with local fixtures and uses no live social accounts.
 

@@ -1,6 +1,6 @@
 # Set up your MCP client
 
-[Back to Quickstart](../README.md#quickstart)
+[Back to Quickstart](../QUICKSTART.md)
 
 ## Client compatibility
 
@@ -31,7 +31,7 @@ codex mcp login current-phase
 
 ## Docker Compose
 
-Follow the [VPS Quickstart](../README.md#quickstart). The Compose file in the source checkout is for development with local stdio. The [deployment repository](https://github.com/currentphase/currentphase-docker-compose) provides the HTTPS server and worker.
+Follow the [VPS Quickstart](../QUICKSTART.md). The Compose file in the source checkout is for development with local stdio. The [deployment repository](https://github.com/currentphase/currentphase-docker-compose) provides the HTTPS server and worker.
 
 ## Try the widget examples
 

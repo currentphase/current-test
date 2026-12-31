@@ -19,7 +19,7 @@ git switch -c my-change
 npm run setup
 ```
 
-See the [Quickstart](./README.md#quickstart) for connecting an MCP client and opening your first draft.
+See the [Quickstart](./QUICKSTART.md) for connecting an MCP client and opening your first draft.
 
 ## Check your change
 

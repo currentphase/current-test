@@ -27,4 +27,4 @@ Both editions let you draft, preview, schedule and publish from an MCP client. W
 | **Advanced automation** | — | Run configured workflows and automate routine publishing |
 | **Team management** | — | Manage workspace members and access |
 
-**[Self-host →](../README.md#quickstart)**　**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**
+**[Self-host →](../QUICKSTART.md)**　**[Try Current Phase Cloud ↗](https://currentphase.app/auth/register)**

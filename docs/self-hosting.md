@@ -1,10 +1,10 @@
 # Build from source on a VPS with systemd
 
-For Docker Compose, use the [Quickstart](../README.md#quickstart). This guide covers a source build.
+For Docker Compose, use the [Quickstart](../QUICKSTART.md). This guide covers a source build.
 
 Run Community Edition on a Linux server with systemd. The MCP client connects to your HTTPS URL, and the worker sends scheduled posts on the same server.
 
-[Back to Quickstart](../README.md#quickstart)
+[Back to Quickstart](../QUICKSTART.md)
 
 ## 1. Install on the server
 
