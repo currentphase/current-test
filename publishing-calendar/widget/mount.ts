@@ -49,6 +49,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   let nextAfter: string | null = null;
   let request = 0;
   let loading = false;
+  let disposed = false;
 
   function setAccounts(page: Page) {
     const options = page.accounts.map(account => new Option(`${account.name} · ${account.platform}`, account.id));
@@ -59,10 +60,28 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     accounts.value = page.account_id ?? "";
   }
 
+  // Keep the seven controls mounted so focus and pointer state survive updates.
+  const cells = Array.from({ length: 7 }, (_, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "day";
+    const weekday = document.createElement("span");
+    const number = document.createElement("strong");
+    const amount = document.createElement("small");
+    button.append(weekday, number, amount);
+    button.onclick = () => {
+      const date = shiftDay(week, index);
+      if (dayKey(selected) === dayKey(date)) return;
+      selected = date;
+      render();
+    };
+    return { button, weekday, number, amount };
+  });
+  days.replaceChildren(...cells.map(cell => cell.button));
+
   function render() {
     element("week").textContent = weekLabel.formatRange(week, shiftDay(week, 6));
     element<HTMLButtonElement>("prev").disabled = !!editor && dayKey(week) <= dayKey(weekStart(new Date()));
-    const dates = Array.from({ length: 7 }, (_, index) => shiftDay(week, index));
     const byDay = new Map<string, CalendarEntry[]>();
     for (const post of entries) {
       const time = entryTime(post);
@@ -75,42 +94,29 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     const today = dayKey(new Date());
     const active = dayKey(selected);
     element("schedule-day").textContent = dayLabel.format(selected);
-    const occupied = root.activeElement?.getAttribute("data-day");
-    const cells: HTMLElement[] = [];
-    for (const date of dates) {
+    cells.forEach(({button, weekday, number, amount}, index) => {
+      const date = shiftDay(week, index);
       const key = dayKey(date);
       const count = byDay.get(key)?.length ?? 0;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "day";
-      button.dataset.day = key;
+      if (button.dataset.day !== key) {
+        button.dataset.day = key;
+        weekday.textContent = weekdayLabel.format(date);
+        number.textContent = String(date.getDate());
+      }
       button.disabled = !!editor && key < today;
       button.setAttribute("aria-pressed", String(key === active));
       button.setAttribute("aria-label", `${dayLabel.format(date)}, ${count} ${count === 1 ? "post" : "posts"}`);
       if (key === today) button.setAttribute("aria-current", "date");
-      const amount = document.createElement("small");
-      amount.textContent = count ? String(count) : "";
-      const weekday = document.createElement("span");
-      weekday.textContent = weekdayLabel.format(date);
-      const number = document.createElement("strong");
-      number.textContent = String(date.getDate());
-      button.append(weekday, number, amount);
-      button.onclick = () => {
-        feedback.textContent = "";
-        selected = date;
-        if (dayKey(weekStart(date)) !== dayKey(week)) navigate(date);
-        else render();
-      };
-      cells.push(button);
-    }
-    days.replaceChildren(...cells);
-    if (occupied) cells.find(cell => cell.dataset.day === occupied)?.focus({ preventScroll: true });
+      else button.removeAttribute("aria-current");
+      const label = count ? String(count) : "";
+      if (amount.textContent !== label) amount.textContent = label;
+    });
 
     element("selected").textContent = dayLabel.format(selected);
     const events = byDay.get(active) ?? [];
     postsList.closest<HTMLElement>(".agenda")!.hidden = !!editor && !events.length && !nextAfter;
     postsList.replaceChildren(...events.map(renderPost));
-    element("empty").textContent = events.length || loading ? ""
+    element("empty").textContent = events.length ? "" : loading ? "Loading publications…"
       : nextAfter ? "No posts loaded for this day yet" : "No publications for this day";
     more.hidden = !nextAfter;
     more.disabled = loading;
@@ -158,18 +164,13 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     return li;
   }
 
+  let navigationTimer: number | undefined;
   async function load(after?: string) {
+    clearTimeout(navigationTimer);
     const id = ++request;
     loading = true;
     more.disabled = true;
     element("calendar").setAttribute("aria-busy", "true");
-    // Keep the current agenda mounted until its replacement arrives.
-    if (!days.childElementCount || (editor && !after && !days.querySelector(`[data-day="${dayKey(selected)}"]`))) {
-      feedback.textContent = "";
-      entries = [];
-      nextAfter = null;
-      render();
-    }
     try {
       const result = await app.callServerTool({
         name: "update_publication_calendar",
@@ -205,10 +206,19 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     }
   }
 
-  function navigate(date: Date) {
+  function navigate(date: Date, immediate = false) {
     selected = date;
     week = weekStart(date);
-    void load();
+    // Invalidate in-flight responses now, even while the next fetch is deferred.
+    request++;
+    clearTimeout(navigationTimer);
+    feedback.textContent = "";
+    entries = [];
+    nextAfter = null;
+    loading = true;
+    render();
+    if (immediate) void load();
+    else navigationTimer = window.setTimeout(() => void load(), 120);
   }
 
   element("prev").onclick = () => navigate(shiftDay(selected, -7));
@@ -229,8 +239,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   const proposal = options.publish_at ? new Date(options.publish_at) : null;
   const focus = proposal ?? (options.day ? new Date(options.day + "T12:00") :
     page?.custom_range ? new Date(page.from) : new Date());
-  days.replaceChildren();
-  navigate(focus);
+  navigate(focus, !editor?.close);
   if (editor) {
     const panel = element("panel");
     panel.hidden = false;
@@ -242,6 +251,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     element("schedule-zone").textContent = zone;
     const time = element<HTMLInputElement>("publication-time");
     const confirm = element<HTMLButtonElement>("schedule-confirm");
+    time.disabled = back.disabled = false;
     time.value = "";
     if (proposal) time.value = [proposal.getHours(), proposal.getMinutes()].map(n => String(n).padStart(2, "0")).join(":");
     confirm.disabled = !time.validity.valid || !editor.allowed;
@@ -260,15 +270,23 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
       confirm.disabled = time.disabled = back.disabled = true;
       try {
         await editor.confirm(date);
-        if (!editor.close) {
+        if (!disposed && !editor.close) {
           await load();
+          if (disposed) return;
           panel.hidden = true;
           feedback.textContent = "Scheduled for " + date.toLocaleString();
         }
       } catch {
+        if (disposed) return;
         feedback.textContent = "Unable to confirm. Check the post status before trying again";
         confirm.disabled = time.disabled = back.disabled = false;
       }
     };
   }
+
+  return () => {
+    disposed = true;
+    clearTimeout(navigationTimer);
+    request++;
+  };
 }

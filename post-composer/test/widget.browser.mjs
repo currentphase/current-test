@@ -107,6 +107,13 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   await editor.locator("#title").fill("Release notes");
   assert.equal(await editor.locator("#save").isEnabled(), true);
   await editor.locator("#account").selectOption("bluesky");
+  const heights = await editor.locator("#text").evaluate(input => ["", "A", "A".repeat(5000)].map(value => {
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+    return input.offsetHeight;
+  }));
+  assert.equal(heights[0], heights[1]);
+  assert.ok(heights[2] <= 400);
   await editor.locator("#text").fill("a".repeat(301));
   const editorHeight = await editor.locator("main#composer").evaluate(node => node.offsetHeight);
   await editor.locator("#quality-check").click();

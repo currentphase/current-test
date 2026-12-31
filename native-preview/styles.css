@@ -192,8 +192,7 @@
   white-space:pre-wrap; overflow-wrap:anywhere; background:transparent; padding:0; margin:0;
   border:none; resize:none; field-sizing:content;
 }
-.native-preview textarea.np-text { min-height:1.45em; }
-.native-preview textarea.np-text:placeholder-shown { min-height:44px; }
+.native-preview textarea.np-text { min-height:44px; max-height:16lh; overflow-y:auto; }
 .native-preview .np-text:focus-visible, .native-preview .np-title:focus-visible { outline-offset:2px; }
 .native-preview .message-slack .native-avatar span { width:24px; height:24px; mask:var(--mark) center/contain no-repeat; background:var(--color); }
 .native-preview .telegram-bubble { min-width:min(100%,180px); }

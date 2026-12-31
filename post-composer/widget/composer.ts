@@ -17,7 +17,8 @@ type State = ReturnType<PostComposer<EditablePost>["open"]> & {
   can_publish: boolean;
 };
 
-const app = new App({ name: "Current Phase Post Composer", version: "0.1.0" });
+const app = new App({ name: "Current Phase Post Composer", version: "0.1.0" }, {}, { autoResize: false });
+let resizeObserver: (() => void) | undefined;
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = element("editor");
 const account = element<HTMLSelectElement>("account");
@@ -59,11 +60,21 @@ function selectedAccount() {
   return state.accounts.find(item => item.id === account.value);
 }
 
-function render() {
+let comparisonPending = false;
+function render(typing = false) {
   const selected = selectedAccount();
   quality.disabled = busy || !selected;
   preview.update(selected);
-  if (!comparison.hidden) refreshComparison();
+  if (!comparison.hidden) {
+    if (!typing) refreshComparison();
+    else if (!comparisonPending) {
+      comparisonPending = true;
+      queueMicrotask(() => {
+        comparisonPending = false;
+        if (!comparison.hidden) refreshComparison();
+      });
+    }
+  }
   if (!selected) {
     editor.removeAttribute("data-platform");
     element("counter").textContent = "";
@@ -74,7 +85,7 @@ function render() {
     element("status").textContent = state.can_save ? "Unsaved" : "Read only";
     return;
   }
-  editor.dataset.platform = selected.platform;
+  if (editor.dataset.platform !== selected.platform) editor.dataset.platform = selected.platform;
   const { count, limit, valid, bytes } = measureText(selected.platform, text.value);
   const { titleLimit } = capabilities[selected.platform];
   const heading = title.value.trim();
@@ -228,9 +239,11 @@ function requestApproval(next: typeof action) {
   render();
 }
 
+let disposeCalendar: (() => void) | undefined;
 function closeSchedule() {
+  disposeCalendar?.();
+  disposeCalendar = undefined;
   controls.hidden = true;
-  controls.shadowRoot?.replaceChildren();
   element("composer").hidden = false;
   schedule.setAttribute("aria-expanded", "false");
 }
@@ -240,11 +253,11 @@ function openSchedule(proposal: Proposal = {}) {
   if (!target || schedule.disabled) return;
   closeQualityCheck();
   const root = controls.shadowRoot ?? controls.attachShadow({mode: "open"});
-  root.replaceChildren(element<HTMLTemplateElement>("calendar-template").content.cloneNode(true));
+  if (!root.firstChild) root.append(element<HTMLTemplateElement>("calendar-template").content.cloneNode(true));
   controls.hidden = false;
   element("composer").hidden = true;
   schedule.setAttribute("aria-expanded", "true");
-  mountPublicationCalendar(root, app, proposal, {
+  disposeCalendar = mountPublicationCalendar(root, app, proposal, {
     name: target.name, platform: target.platform, text: title.value || text.value,
     allowed: state.can_publish,
     close() { closeSchedule(); schedule.focus({ preventScroll: true }); },
@@ -331,6 +344,7 @@ async function submit(date?: Date) {
 
 let editTimer: number;
 let sync = Promise.resolve();
+let editRevision = 0;
 function preserveEditor() {
   const target = selectedAccount();
   const id = state.composer_id;
@@ -339,18 +353,20 @@ function preserveEditor() {
     composer_id: id, account_id: target.id, ...(state.post_id && {post_id: state.post_id}),
     content: { platform: target.platform, text: text.value, ...(capabilities[target.platform].titleLimit && {title: title.value}) },
   };
+  const revision = ++editRevision;
   sync = sync.then(async () => {
+    if (revision !== editRevision || state.composer_id !== id || !state.can_save) return;
     const response = await app.callServerTool({name: "update_post_composer", arguments: args});
     if (response.isError) throw new Error();
   }).catch(() => {
-    if (state.composer_id === id) message("Could not sync edits. Save your draft before continuing in chat", true);
+    if (revision === editRevision && state.composer_id === id) message("Could not sync edits. Save your draft before continuing in chat", true);
   });
 }
 
 account.onchange = text.oninput = title.oninput = () => {
   closeQualityCheck();
   editorMessage();
-  render();
+  render(true);
   clearTimeout(editTimer);
   editTimer = window.setTimeout(preserveEditor, 250);
 };
@@ -371,6 +387,8 @@ function createKey() {
 }
 
 app.ontoolresult = result => {
+  // The host should size the first real screen, not the opening message.
+  resizeObserver ??= app.setupSizeChangedNotifications();
   if (busy) return;
   closeSchedule();
   closeQualityCheck();

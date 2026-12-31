@@ -66,6 +66,17 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   assert.equal(calls[1].after, "one");
   assert.equal(calls.at(-1).account_id, "fixture");
 
+  const beforeBurst = await page.evaluate(() => window.calls.length);
+  const navigation = await calendar.locator("#days").evaluate(days => {
+    const first = days.firstElementChild;
+    const next = document.getElementById("next");
+    for (let i = 0; i < 8; i++) next.click();
+    return { day: days.firstElementChild.dataset.day, sameButton: first === days.firstElementChild };
+  });
+  assert.deepEqual(navigation, {day: "2026-05-04", sameButton: true});
+  await page.waitForFunction(() => window.calls.at(-1)?.from === "2026-05-04T04:00:00.000Z");
+  assert.equal(await page.evaluate(() => window.calls.length), beforeBurst + 1);
+
   await page.evaluate(() => document.querySelector("iframe").contentWindow.postMessage({
     jsonrpc: "2.0", method:"ui/notifications/tool-result", params: {content: [], structuredContent: {
       accounts:[{id:"fixture",platform:"telegram",name:"News"}], posts:[],
