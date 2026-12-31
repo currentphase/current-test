@@ -295,7 +295,7 @@ function showWorkspace(data: Workspace) {
       title.textContent = "Add " + option.name;
       heading.replaceChildren(platformIcon(), title);
       const guide = element("connect-guide");
-      const steps = [credential, ...(target ? ["Replace " + target + " with your " + target.toLowerCase().replaceAll("_", " ")] : [])];
+      const steps = [credential, "Replace YOUR_USER_ID with the sub from your OAuth provider", ...(target ? ["Replace " + target + " with your " + target.toLowerCase().replaceAll("_", " ")] : [])];
       guide.replaceChildren(...steps.map((step, index) => {
         const row = document.createElement("li");
         const number = document.createElement("span");
@@ -305,7 +305,7 @@ function showWorkspace(data: Workspace) {
         return row;
       }));
       element("connect-command").textContent =
-        ["docker compose exec mcp node mcp-server/dist/accounts.js connect", option.id, target].filter(Boolean).join(" ");
+        ["docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect", option.id, target].filter(Boolean).join(" ");
       element("provider-back").focus({ preventScroll: true });
     };
     item.append(card);

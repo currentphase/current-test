@@ -97,9 +97,9 @@ See the [12 supported platforms and their credential requirements](./social-conn
 
 ## Quickstart
 
-**One owner, no external OAuth provider?** [Build the latest GitHub version with built-in OAuth](docs/owner-oauth.md). It includes the account cards, library search and regional Bluesky fix. The RC1 instructions below use an external OAuth provider.
-
 Run Current Phase on a Linux VPS. The server stays online when you close your laptop.
+
+> Configure sign-in with your own OAuth/OIDC provider. For the latest widgets, [build from source](#build-from-source) in step 3. The prebuilt RC1 image contains earlier widgets.
 
 > **Release candidate 0.1.0-rc.1 · Linux amd64** · [Download the Docker image](https://github.com/currentphase/current-test/releases/tag/v0.1.0-rc.1)
 
@@ -150,6 +150,30 @@ docker compose config --services
 Expect **mcp**, **worker** and **caddy** in any order. This lists available services. They haven’t started yet. With an existing proxy override, only **mcp** and **worker** may appear.
 
 If you see `no configuration file provided`, return to the folder from step 1 and repeat this check. If the file is missing, make sure you cloned the repository on the VPS.
+
+Choose one image option, then continue to **Choose one startup option**.
+
+#### Build from source
+
+From the Compose folder, run the following for a new installation. If you already have a `compose.override.yaml`, keep your settings and set the image for both `mcp` and `worker` to `currentphase-ce:local` after the build.
+
+```sh
+git clone --depth 1 https://github.com/currentphase/current-test.git ../current-phase-source &&
+docker build -t currentphase-ce:local ../current-phase-source &&
+if [ ! -e compose.override.yaml ]; then
+  cat > compose.override.yaml <<'YAML'
+services:
+  mcp:
+    image: currentphase-ce:local
+  worker:
+    image: currentphase-ce:local
+YAML
+else
+  echo 'Keep your override file and update both images to currentphase-ce:local'
+fi
+```
+
+#### Download RC1
 
 **Load the image once** — If Docker already printed `Loaded image: ghcr.io/currentphase/currentphase:0.1.0-rc.1` on this VPS, skip the download. Otherwise run this block on the VPS. Stop if the checksum fails.
 

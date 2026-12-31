@@ -74,6 +74,7 @@ test("the mobile library searches, paginates and opens full post details", { tim
   }, "*"));
   await library.locator("#connect-help").waitFor();
   await library.locator(".connect-network").click();
+  assert.match(await library.locator("#connect-command").textContent(), /-e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node/);
   assert.match(await library.locator("#connect-command").textContent(), /connect bluesky HANDLE$/);
   await library.locator("#provider-back").click();
   await page.evaluate(() => window.showAccounts([]));

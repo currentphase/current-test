@@ -4,9 +4,6 @@ import { TokenVerifier } from "./auth.js";
 import { openRuntime } from "./runtime.js";
 import { reportStartup } from "./startup.js";
 
-import { builtin } from "./oauth/owner.js";
-import { OwnerOAuth } from "./oauth/provider.js";
-
 const container = process.env.CP_CONTAINER === "1";
 if (container) {
   const domain = process.env.CP_DOMAIN ?? "";
@@ -15,12 +12,11 @@ if (container) {
   }
   process.env.CP_PUBLIC_URL = `https://${domain}/mcp`;
 }
+const verifier = new TokenVerifier();
 process.umask(0o077);
-const verifier = builtin() ? new OwnerOAuth() : new TokenVerifier();
 const runtime = openRuntime();
 const app = express();
 app.disable("x-powered-by");
-if (verifier instanceof OwnerOAuth) verifier.mount(app);
 const origin = new URL(verifier.resource).origin;
 const metadataPath = "/.well-known/oauth-protected-resource/mcp";
 
@@ -71,22 +67,12 @@ app.all("/mcp", (_request, response) => {
 
 const port = Number(process.env.CP_PORT ?? 3080);
 const listener = app.listen(port, container ? "0.0.0.0" : "127.0.0.1", () => {
-  if (container) {
-    reportStartup(verifier.resource);
-    if (verifier instanceof OwnerOAuth) {
-      console.log("Choose OAuth in your assistant. When prompted, run on the server in your Compose directory:");
-      console.log("docker compose exec mcp node mcp-server/dist/pair.js");
-    }
-    return;
-  }
+  if (container) return reportStartup(verifier.resource);
   const address = listener.address();
   if (address && typeof address !== "string") console.log(address.port);
 });
 function stop() {
-  listener.close(() => {
-    if (verifier instanceof OwnerOAuth) verifier.close();
-    runtime.close();
-  });
+  listener.close(() => runtime.close());
 }
 process.once("SIGINT", stop);
 process.once("SIGTERM", stop);
