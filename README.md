@@ -51,10 +51,8 @@ Open-source MCP server. Self-hosted. Your data stays on your infrastructure
     <td width="50%" align="center">
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/calendar-month.png">
-        <img src="./docs/readme/calendar-scheduling.webp" width="432" alt="Current Phase calendar showing the week, the full month, and how to confirm a scheduled post">
+        <img src="./docs/readme/calendar-walkthrough.webp" width="432" alt="Current Phase calendar showing the week, the full month, and how to confirm a scheduled post">
       </picture>
-      <br>
-      <a href="./docs/readme/calendar-scheduling.webp">Watch the calendar and scheduling demo</a>
     </td>
   </tr>
   <tr>
