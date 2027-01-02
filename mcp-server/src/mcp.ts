@@ -122,7 +122,10 @@ export function createServer(service: PublishingService, media: { list(query: Me
   }, () => ({
     contents: [{
       ...composerResource,
-      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } },
+      _meta: {
+        ui: { prefersBorder: false, availableDisplayModes: ["inline", "fullscreen"], csp: { connectDomains: [], resourceDomains: [] } },
+        "openai/ui": { availableDisplayModes: ["inline", "fullscreen"] },
+      },
     }],
   }));
   server.registerTool("open_post_composer", {

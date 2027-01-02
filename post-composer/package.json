@@ -10,7 +10,7 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "assets/Onest-OFL.txt"],
+  "files": ["dist", "assets/Onest-OFL.txt", "assets/Geist-OFL.txt"],
   "scripts": {
     "prebuild": "npm --prefix ../account-manager run build && npm --prefix ../multi-platform-preview run build && npm --prefix ../quality-check run build",
     "build": "tsc -p tsconfig.json && tsc -p widget && node build-widget.mjs",

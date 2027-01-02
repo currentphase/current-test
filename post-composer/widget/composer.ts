@@ -17,7 +17,7 @@ type State = ReturnType<PostComposer<EditablePost>["open"]> & {
   can_publish: boolean;
 };
 
-const app = new App({ name: "Current Phase Post Composer", version: "0.1.0" }, {}, { autoResize: false });
+const app = new App({ name: "Current Phase Post Composer", version: "0.1.0" }, { availableDisplayModes: ["inline", "fullscreen"] }, { autoResize: false });
 let resizeObserver: (() => void) | undefined;
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = element("editor");
@@ -65,6 +65,11 @@ function render(typing = false) {
   const selected = selectedAccount();
   quality.disabled = busy || !selected;
   preview.update(selected);
+  element("logo").dataset.platform = selected?.platform ?? "";
+  updateNeighbors(selected);
+  element("destination-label").textContent = selected
+    ? `${capabilities[selected.platform].name} · ${selected.name}`
+    : "Choose an account";
   if (!comparison.hidden) {
     if (!typing) refreshComparison();
     else if (!comparisonPending) {
@@ -114,6 +119,8 @@ function showComposer(data: State) {
   review.hidden = true;
   closeQualityCheck();
   comparison.hidden = !data.compare_platforms;
+  previewIndex = 0;
+  if (!comparison.hidden) arrangePreviews();
   element("actions").hidden = !data.can_save;
   account.replaceChildren();
   text.value = data.text;
@@ -145,6 +152,174 @@ function refreshComparison() {
     title: title.value,
     text: text.value,
   });
+  if (!views.length) {
+    views = Array.from(comparison.querySelectorAll<HTMLElement>(".mp-card"));
+    arrangePreviews();
+  } else {
+    fitPreviews(comparison);
+  }
+}
+
+const fullscreen = element<HTMLButtonElement>("composer-fullscreen");
+const composer = element("composer");
+let displayModes: readonly string[] = [];
+function displayMode(mode: string) {
+  const expanded = mode === "fullscreen";
+  composer.dataset.displayMode = mode;
+  fullscreen.hidden = !displayModes.includes(expanded ? "inline" : "fullscreen");
+  fullscreen.title = expanded ? "Exit full screen" : "Full screen";
+  fullscreen.setAttribute("aria-label", fullscreen.title);
+  if (state) updateNeighbors(selectedAccount());
+  arrangePreviews();
+  animatePreview(comparison.hidden ? accountPreviews : comparison, 0);
+}
+fullscreen.onclick = async () => {
+  const mode = composer.dataset.displayMode === "fullscreen" ? "inline" : "fullscreen";
+  fullscreen.disabled = true;
+  try {
+    const result = await app.requestDisplayMode({ mode });
+    displayMode(result.mode);
+  } catch {
+    message("Full screen is unavailable in this view", true);
+  } finally {
+    fullscreen.disabled = false;
+  }
+};
+
+let previewIndex = 0;
+let views: HTMLElement[] = [];
+const accountPreviews = element("account-previews");
+const neighbors = [-1, 1].map(direction => {
+  const rail = accountPreviews.querySelector<HTMLElement>(direction < 0 ? ".previous" : ".next")!;
+  const card = document.createElement("div");
+  const heading = document.createElement("div");
+  const body = document.createElement("div");
+  const native = new NativePreview(card, heading, body);
+  card.classList.add("destination-cover");
+  card.setAttribute("aria-hidden", "true");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "post-neighbor";
+  button.onclick = () => selectPreview(accountPreviews, direction);
+  return { direction, rail, card, native, heading, body, button };
+});
+
+function updateNeighbors(selected: ReturnType<typeof selectedAccount>) {
+  const total = state.accounts.length;
+  const show = selected && total > 1 && comparison.hidden && !state.post_id &&
+    state.can_save && !busy && !action && composer.dataset.displayMode !== "fullscreen";
+  for (const neighbor of neighbors) {
+    const { rail, card, native, heading, body, button, direction } = neighbor;
+    if (!show || (total === 2 && direction < 0)) {
+      if (rail.firstChild) rail.replaceChildren();
+      continue;
+    }
+    const target = state.accounts[(state.accounts.indexOf(selected) + direction + total) % total]!;
+    native.update(target);
+    heading.textContent = title.value;
+    body.textContent = text.value;
+    button.setAttribute("aria-label", capabilities[target.platform].name + " · " + target.name);
+    if (!rail.firstChild) rail.append(button, card);
+  }
+  fitPreviews(accountPreviews);
+}
+
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+function arrangePreviews() {
+  if (!views.length || comparison.hidden) return;
+  const current = views[previewIndex]!;
+  for (const card of views) {
+    card.hidden = card !== current;
+    card.classList.toggle("mp-current", card === current);
+    card.classList.remove("destination-cover");
+  }
+  comparison.append(current);
+  for (const direction of [-1, 1]) {
+    const rail = comparison.querySelector<HTMLElement>(direction < 0 ? ".previous" : ".next")!;
+    const index = (previewIndex + direction + views.length) % views.length;
+    const card = views[index]!;
+    if (composer.dataset.displayMode === "fullscreen") {
+      rail.replaceChildren();
+      comparison.append(card);
+      continue;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "post-neighbor";
+    button.setAttribute("aria-label", card.querySelector("h2")!.textContent!);
+    button.onclick = () => selectPreview(comparison, direction);
+    card.hidden = false;
+    card.classList.add("destination-cover");
+    rail.replaceChildren(button, card);
+  }
+  fitPreviews(comparison);
+}
+
+function fitPreviews(stack: HTMLElement) {
+  const neighbors = stack.querySelectorAll<HTMLElement>(".destination-cover");
+  if (!neighbors.length) return;
+  const current = stack.querySelector<HTMLElement>(".mp-current")!;
+  const width = current.offsetWidth;
+  const height = current.offsetHeight;
+  if (!width || !height) return;
+  for (const card of neighbors) card.style.width = width + "px";
+  const heights = Array.from(neighbors, card => card.offsetHeight);
+  neighbors.forEach((card, index) => {
+    card.style.setProperty("--scale", String(Math.min(.94, height * .94 / heights[index]!)));
+  });
+}
+
+function selectPreview(stack: HTMLElement, direction: number) {
+  if (stack === accountPreviews) {
+    if (account.disabled || !account.value) return;
+    const total = state.accounts.length;
+    const index = state.accounts.findIndex(item => item.id === account.value);
+    account.value = state.accounts[(index + direction + total) % total]!.id;
+    account.dispatchEvent(new Event("change"));
+  } else {
+    previewIndex = (previewIndex + direction + views.length) % views.length;
+    arrangePreviews();
+  }
+  animatePreview(stack, direction);
+}
+
+function animatePreview(stack: HTMLElement, direction: number) {
+  if (motion.matches || stack.hidden) return;
+  const current = stack.querySelector(".mp-current");
+  current?.getAnimations().forEach(animation => animation.cancel());
+  current?.animate([
+    { opacity: .72, transform: `translateX(${direction * 24}px) scale(.98)` },
+    { opacity: 1, transform: "none" },
+  ], { duration: 240, easing: "ease-out" });
+}
+
+for (const stack of [accountPreviews, comparison]) {
+  new ResizeObserver(() => fitPreviews(stack)).observe(stack);
+  let swipe: { x: number; y: number } | undefined;
+  let dragged = false;
+  stack.addEventListener("click", event => {
+    if (dragged && event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+  stack.onpointerdown = event => {
+    dragged = false;
+    if (event.isPrimary && stack.querySelector(".post-neighbor")) {
+      swipe = { x: event.clientX, y: event.clientY };
+    }
+  };
+  stack.onpointercancel = () => { swipe = undefined; };
+  stack.onpointerup = event => {
+    if (!swipe) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      dragged = true;
+      selectPreview(stack, dx < 0 ? 1 : -1);
+    }
+  };
 }
 
 function showReceipt(post: DeliveryPost) {
@@ -422,8 +597,13 @@ app.ontoolresult = result => {
   }
 };
 app.onhostcontextchanged = context => {
+  if (context.availableDisplayModes) displayModes = context.availableDisplayModes;
+  if (context.displayMode || context.availableDisplayModes) displayMode(context.displayMode ?? composer.dataset.displayMode ?? "inline");
   if (context.theme) document.documentElement.dataset.theme = context.theme;
 };
 app.connect().then(() => {
-  document.documentElement.dataset.theme = app.getHostContext()?.theme ?? "dark";
+  const context = app.getHostContext();
+  displayModes = context?.availableDisplayModes ?? [];
+  displayMode(context?.displayMode ?? "inline");
+  document.documentElement.dataset.theme = context?.theme ?? "dark";
 }).catch(() => message("Unable to connect to the MCP host", true));

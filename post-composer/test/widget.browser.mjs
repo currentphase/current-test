@@ -33,12 +33,13 @@ test("the sandboxed composer validates text and schedules only after confirmatio
           protocolVersion: params.protocolVersion,
           hostInfo: { name: "test", version: "1" },
           hostCapabilities: { serverTools: {} },
-          hostContext: { theme: "dark" },
+          hostContext: { theme: "dark", displayMode: "inline", availableDisplayModes: ["inline", "fullscreen"] },
         } });
       }
       if (method === "ui/notifications/initialized") {
         send({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: state } });
       }
+      if (method === "ui/request-display-mode") send({ id, result: { mode: params.mode } });
       if (method === "tools/call") {
         if (params.name === "update_publication_calendar") {
           send({id, result:{content:[], structuredContent:{accounts:state.accounts, posts:[], next_after:null}}});
@@ -95,12 +96,29 @@ test("the sandboxed composer validates text and schedules only after confirmatio
   assert.equal(await page.evaluate(() => window.calls.length), 0);
   for (const platform of platforms) {
     await editor.locator("#account").selectOption(platform);
-    assert.equal(await editor.locator("#editor .native-preview").getAttribute("data-network"), platform);
+    assert.equal(await editor.locator("#editor .mp-current.native-preview").getAttribute("data-network"), platform);
     assert.equal(await editor.locator("#title").isVisible(), Boolean(capabilities[platform].titleLimit));
     const prefix = capabilities[platform].titleLimit ? "article" : ["telegram","slack","discord"].includes(platform) ? "message" : "feed";
-    assert.equal(await editor.locator("#editor .native." + prefix + "-" + platform).count(), 1);
-    assert.ok(await editor.locator("#editor .native").evaluate(el => el.scrollWidth <= el.clientWidth + 1), platform);
+    assert.equal(await editor.locator("#editor .mp-current .native." + prefix + "-" + platform).count(), 1);
+    assert.ok(await editor.locator("#editor .mp-current .native").evaluate(el => el.scrollWidth <= el.clientWidth + 1), platform);
   }
+  const stack = editor.locator("#account-previews");
+  const next = stack.locator(".next .post-neighbor");
+  const following = await stack.locator(".next .native-preview").getAttribute("data-network");
+  await next.click();
+  assert.equal(await editor.locator("#account").inputValue(), following);
+  const previous = await stack.locator(".previous .native-preview").getAttribute("data-network");
+  await stack.evaluate(node => {
+    node.dispatchEvent(new PointerEvent("pointerdown", { isPrimary: true, clientX: 40 }));
+    node.dispatchEvent(new PointerEvent("pointerup", { isPrimary: true, clientX: 130 }));
+  });
+  assert.equal(await editor.locator("#account").inputValue(), previous);
+  await editor.locator("#composer-fullscreen").click();
+  await next.waitFor({ state: "hidden" });
+  assert.equal(await editor.locator("#composer").getAttribute("data-display-mode"), "fullscreen");
+  await editor.locator("#composer-fullscreen").click();
+  await next.waitFor();
+  assert.equal(await editor.locator("#text").inputValue(), "<b>Draft</b>");
   await editor.locator("#account").selectOption("ghost");
   await editor.locator("#text").fill("Article body");
   assert.equal(await editor.locator("#save").isDisabled(), true);
