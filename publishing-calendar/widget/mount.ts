@@ -132,6 +132,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     heading.textContent = dateLabel.format(selected);
     heading.setAttribute("aria-label", weekLabel.formatRange(week, shiftDay(week, 6)));
     if (previous && previous !== heading.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      heading.getAnimations().forEach(animation => animation.cancel());
       heading.animate([{opacity: 0, transform: `translateY(${previous < heading.dateTime ? 6 : -6}px)`},
         {opacity: 1, transform: "none"}], {duration: 240, easing: "ease-out"});
     }
@@ -315,7 +316,17 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   };
   element("prev").onclick = () => changePeriod(-1);
   element("next").onclick = () => changePeriod(1);
-  element("today").onclick = () => navigate(new Date());
+  element("today").onclick = () => {
+    const now = new Date();
+    const samePeriod = monthView
+      ? dayKey(selected).slice(0, 7) === dayKey(now).slice(0, 7)
+      : dayKey(week) === dayKey(weekStart(now));
+    if (!samePeriod) return navigate(now);
+    if (dayKey(selected) === dayKey(now)) return;
+    selected = now;
+    week = weekStart(now);
+    render();
+  };
   accounts.onchange = () => void load();
   element("refresh").onclick = () => void load();
   more.onclick = () => { if (!loading && nextAfter) void load(nextAfter); };

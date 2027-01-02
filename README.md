@@ -58,8 +58,8 @@ Open-source MCP server. Self-hosted. Your data stays on your infrastructure
   <tr>
     <td width="50%" align="center">
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality.png">
-        <img src="./docs/readme/quality.webp" width="432" alt="Check my posts for publishing issues before they go live">
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/readme/quality-report.png">
+        <img src="./docs/readme/quality-walkthrough.webp" width="432" alt="Check my posts for publishing issues before they go live">
       </picture>
     </td>
     <td width="50%" align="center">

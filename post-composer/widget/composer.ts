@@ -361,10 +361,10 @@ function closeQualityCheck() {
   quality.setAttribute("aria-expanded", "false");
 }
 
-async function openQualityCheck() {
+async function openQualityCheck(refresh = false) {
   const selected = selectedAccount();
   if (!selected || busy) return;
-  if (!qualityReport.hidden) {
+  if (!refresh && !qualityReport.hidden) {
     closeQualityCheck();
     return;
   }
@@ -387,7 +387,10 @@ async function openQualityCheck() {
     if (id !== checkRequest) return;
     const reports = result.structuredContent?.reports as QualityReport[] | undefined;
     if (result.isError || !reports?.length) throw new Error("Missing quality report");
-    renderQualityReport(qualityReport, reports);
+    renderQualityReport(qualityReport, reports.map(report => ({ ...report, preview: content })), {
+      open: () => element("back-to-editor").click(),
+      recheck: () => void openQualityCheck(true),
+    });
     element("quality-screen").hidden = false;
     qualityReport.hidden = false;
     quality.setAttribute("aria-expanded", "true");

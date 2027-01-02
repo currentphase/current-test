@@ -79,13 +79,19 @@ export function createServer(service: PublishingService, media: { list(query: Me
       "Provide either unsaved content or saved post IDs"),
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: commandMetadata("validate_publications", qualityResource.uri),
-  }, input => result(() => {
-    if (!input.composer_id) return service.validatePublications(input);
+  }, input => result(metadata => {
+    const report = (query: Parameters<typeof service.validatePublications>[0]) => {
+      const { reports } = service.validatePublications(query);
+      metadata.previews = reports.map(item => item.preview);
+      metadata.query = input;
+      return { reports: reports.map(({ preview, ...summary }) => summary) };
+    };
+    if (!input.composer_id) return report(input);
     const editor = editors.read(input.composer_id);
     const current = service.openComposer(editor.input);
     const account = current.accounts.find(a => a.id === current.account_id);
     if (!account || current.expected_revision !== editor.revision) throw new RequestError("INVALID_INPUT", "Reopen the post and select an account");
-    return service.validatePublications({
+    return report({
       content: { platform: account.platform, text: current.text, title: current.title || undefined },
       account_id: account.id, publish_at: input.publish_at,
     });

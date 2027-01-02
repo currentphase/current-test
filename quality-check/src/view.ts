@@ -1,8 +1,74 @@
+import { NativePreview } from "@current-phase/native-preview";
 import type { QualityReport } from "./check.js";
-import { capabilities } from "@current-phase/social-connectors/text";
+import { capabilities, measureText } from "@current-phase/social-connectors/text";
 
-export function renderQualityReport(root: HTMLElement, reports: readonly QualityReport[]) {
+interface ReportActions {
+  open?: (report: QualityReport) => void;
+  canOpen?: (report: QualityReport) => boolean;
+  recheck?: () => void;
+}
+
+const guidance = {
+  account: "Choose an account for this platform",
+  text: "Edit the post text",
+  title: "Edit the article title",
+  schedule: "Review the time in the calendar",
+  post: "Choose a draft or scheduled post",
+};
+
+function postPreview(doc: Document, report: QualityReport) {
+  const toggle = doc.createElement("button");
+  toggle.className = "quality-preview";
+  toggle.type = "button";
+  toggle.textContent = "Post preview";
+  toggle.setAttribute("aria-expanded", "false");
+  const card = doc.createElement("div");
+  card.className = "quality-post-preview";
+  card.hidden = true;
+  toggle.onclick = () => {
+    card.hidden = !card.hidden;
+    toggle.setAttribute("aria-expanded", String(!card.hidden));
+    if (card.hidden || card.firstChild || !report.platform || !report.preview) return;
+    const title = doc.createElement("div");
+    title.textContent = report.preview.title ?? "";
+    const text = doc.createElement("div");
+    const lines = report.preview.text.split("\n");
+    const tooLong = report.issues.some(issue => issue.code === "TEXT_LIMIT");
+    let offset = 0;
+    let exceeded = false;
+    let nextCheck = report.platform === "x" ? 1 : report.text?.limit ?? 1;
+    for (const [index, line] of lines.entries()) {
+      if (index) text.append("\n");
+      offset += line.length;
+      if (tooLong && !exceeded && offset >= nextCheck && line.trim()) {
+        const measured = measureText(report.platform, report.preview.text.slice(0, offset));
+        exceeded = !measured.valid;
+        nextCheck = offset + Math.max(1, measured.limit - measured.count);
+      }
+      if (exceeded && line.trim()) {
+        const mark = doc.createElement("mark");
+        mark.className = "quality-highlight-line";
+        mark.textContent = line;
+        text.append(mark);
+      } else text.append(line);
+      offset++;
+    }
+    const preview = new NativePreview(card, title, text);
+    preview.update({ platform: report.platform, name: report.destination ?? capabilities[report.platform].name });
+  };
+  return [toggle, card];
+}
+
+export function renderQualityReport(root: HTMLElement, reports: readonly QualityReport[], actions: ReportActions = {}) {
   const doc = root.ownerDocument;
+  function button(label: string, action: () => void) {
+    const control = doc.createElement("button");
+    control.type = "button";
+    control.className = "quality-button";
+    control.textContent = label;
+    control.onclick = action;
+    return control;
+  }
   const cards = reports.map(report => {
     const article = doc.createElement("article");
     article.className = "qc-report quality-row";
@@ -14,7 +80,7 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
     title.textContent = [platform, report.destination].filter(Boolean).join(" · ") || "Post unavailable";
     const verdict = doc.createElement("strong");
     verdict.className = "quality-status";
-    verdict.dataset.result = !report.ready ? "blocked" : report.issues.length ? "review" : "passed";
+    verdict.dataset.status = !report.ready ? "blocked" : report.issues.length ? "warnings" : "ready";
     verdict.textContent = !report.ready ? "Needs changes" : report.issues.length ? "Review" : "Checks passed";
     const identity = doc.createElement("div");
     identity.className = "quality-account";
@@ -28,7 +94,7 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
     identity.append(title);
     header.append(identity, verdict);
     article.append(header);
-    if (report.excerpt) {
+    if (!report.preview && report.excerpt) {
       const excerpt = doc.createElement("p");
       excerpt.className = "qc-excerpt";
       excerpt.textContent = report.excerpt;
@@ -45,16 +111,27 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
     if (counts.textContent) article.append(counts);
 
     if (report.issues.length) {
-      const list = doc.createElement("ul");
       for (const issue of report.issues) {
-        const item = doc.createElement("li");
+        const item = doc.createElement("div");
         item.className = "quality-problem";
-        item.dataset.severity = issue.severity;
-        item.textContent = issue.message;
-        list.append(item);
+        item.dataset.status = issue.severity === "error" ? "blocked" : "warnings";
+        const icon = doc.createElement("span");
+        icon.className = "quality-problem-icon";
+        icon.setAttribute("aria-hidden", "true");
+        const copy = doc.createElement("div");
+        copy.className = "quality-problem-copy";
+        const message = doc.createElement("strong");
+        message.textContent = issue.message;
+        const hint = doc.createElement("p");
+        hint.className = "quality-muted";
+        hint.textContent = guidance[issue.field];
+        copy.append(message, hint);
+        item.append(icon, copy);
+        article.append(item);
       }
-      article.append(list);
     }
+    if (actions.open && report.platform && (actions.canOpen?.(report) ?? true)) article.append(button("Open post", () => actions.open!(report)));
+    if (report.preview && report.platform) article.append(...postPreview(doc, report));
     return article;
   });
   root.classList.add("quality-panel");
@@ -77,5 +154,14 @@ export function renderQualityReport(root: HTMLElement, reports: readonly Quality
   const total = doc.createElement("p");
   total.className = "quality-muted";
   total.textContent = reports.length + " checked";
-  root.replaceChildren(total, stats, ...cards);
+  const heading = doc.createElement("div");
+  heading.className = "quality-heading";
+  const label = doc.createElement("h2");
+  label.textContent = "Quality Check";
+  heading.append(label, total);
+  if (actions.recheck) heading.append(button("Recheck", actions.recheck));
+  const list = doc.createElement("div");
+  list.className = "quality-rows";
+  list.append(...cards);
+  root.replaceChildren(heading, stats, list);
 }

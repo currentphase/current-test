@@ -35,7 +35,8 @@ test("the standalone report displays multiple checks safely at mobile width", { 
   await widget.getByText("Choose an active account").waitFor();
   await widget.getByText("Enter an article title").waitFor();
   await widget.getByText("Checks passed").waitFor();
-  assert.equal(await widget.locator(".qc-excerpt").textContent(), "<b>Example</b>");
-  assert.equal(await widget.locator(".qc-excerpt b").count(), 0);
+  await widget.getByText("Post preview").last().click();
+  assert.equal(await widget.locator(".np-text").textContent(), "<b>Example</b>");
+  assert.equal(await widget.locator(".np-text b").count(), 0);
   assert.ok(await widget.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
 });

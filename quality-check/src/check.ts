@@ -17,6 +17,7 @@ export interface QualityReport {
   text: { count: number; limit: number; bytes?: number } | null;
   title: { count: number; limit: number } | null;
   issues: QualityIssue[];
+  preview?: { text: string; title?: string };
 }
 
 export interface CheckInput {
@@ -61,6 +62,7 @@ export class TechnicalQualityCheck {
       });
     }
     return {
+      preview: { text, title },
       post_id: input.post_id ?? null,
       platform,
       destination: input.account?.name ?? null,

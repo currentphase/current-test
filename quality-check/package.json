@@ -10,12 +10,12 @@
     "./styles.css": "./styles.css"
   },
   "scripts": {
-    "prebuild": "npm --prefix ../social-connectors run build",
+    "prebuild": "npm --prefix ../social-connectors run build && npm --prefix ../native-preview run build",
     "build": "tsc -p tsconfig.json && tsc -p widget && node build-widget.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:browser": "node --test test/quality.browser.mjs"
   },
-  "dependencies": { "@current-phase/social-connectors": "file:../social-connectors" },
+  "dependencies": { "@current-phase/native-preview": "file:../native-preview", "@current-phase/social-connectors": "file:../social-connectors" },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
