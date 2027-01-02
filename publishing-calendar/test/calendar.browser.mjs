@@ -50,13 +50,14 @@ test("calendar browses local dates, filters accounts and loads a second page", {
 
   const calendar = page.frameLocator("iframe");
   await calendar.locator('[data-day="2026-03-08"]').filter({ hasText: "1" }).click();
-  assert.match(await calendar.locator("#posts").textContent(), /Scheduled.*<b>Release<\/b>/);
+  assert.equal(await calendar.locator("#posts .copy strong").textContent(), "<b>Release</b>");
+  assert.equal(await calendar.locator("#posts .badge").textContent(), "Scheduled");
   assert.equal(await calendar.locator("#posts b").count(), 0);
   await calendar.locator("#more").click();
   await calendar.locator('[data-status="published"]').waitFor();
   await calendar.locator("#accounts").selectOption("fixture");
   await calendar.locator("#next").click();
-  await calendar.locator("#week").filter({ hasText: /Mar 9.+15, 2026/ }).waitFor();
+  await calendar.locator('#week[aria-label*="Mar 9"]').waitFor();
   await calendar.locator("#empty").filter({ hasText: "No publications for this day" }).waitFor();
   assert.ok(await calendar.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth));
   const calls = await page.evaluate(() => window.calls);
@@ -76,6 +77,13 @@ test("calendar browses local dates, filters accounts and loads a second page", {
   assert.deepEqual(navigation, {day: "2026-05-04", sameButton: true});
   await page.waitForFunction(() => window.calls.at(-1)?.from === "2026-05-04T04:00:00.000Z");
   assert.equal(await page.evaluate(() => window.calls.length), beforeBurst + 1);
+
+  await calendar.locator("#view-toggle").click();
+  await calendar.locator("#month button").first().waitFor();
+  assert.equal(await calendar.locator("#month button").count(), 31);
+  await calendar.locator('#month [data-day="2026-05-15"]').click();
+  await calendar.locator("#view-toggle").click();
+  await calendar.locator('#days [data-day="2026-05-15"][aria-pressed=true]').waitFor();
 
   await page.evaluate(() => document.querySelector("iframe").contentWindow.postMessage({
     jsonrpc: "2.0", method:"ui/notifications/tool-result", params: {content: [], structuredContent: {

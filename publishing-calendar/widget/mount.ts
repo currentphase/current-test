@@ -35,13 +35,18 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   const accounts = element<HTMLSelectElement>("accounts");
   const more = element<HTMLButtonElement>("more");
   const days = element("days");
+  const month = element("month");
+  const toggle = element("view-toggle");
   const postsList = element("posts");
   const feedback = element("feedback");
 
   const weekLabel = new Intl.DateTimeFormat(editor ? "en-GB" : undefined, { month: "short", day: "numeric", year: "numeric" });
   const weekdayLabel = new Intl.DateTimeFormat(undefined, { weekday: "short" });
   const dayLabel = new Intl.DateTimeFormat(editor ? "en-GB" : undefined, { weekday: "long", month: editor ? "short" : "long", day: "numeric" });
-  const timeLabel = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+  const timeLabel = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hourCycle: "h23" });
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+  const dateLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
+  let monthView = false;
 
   let week = weekStart(new Date());
   let selected = new Date();
@@ -79,9 +84,69 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
   });
   days.replaceChildren(...cells.map(cell => cell.button));
 
+  function renderMonth(byDay: Map<string, CalendarEntry[]>, active: string, today: string) {
+    const year = selected.getFullYear(), index = selected.getMonth();
+    const first = new Date(year, index, 1);
+    const count = new Date(year, index + 1, 0).getDate();
+    const nodes: HTMLElement[] = [];
+    for (let i = 0; i < 7; i++) {
+      const label = document.createElement("span");
+      label.className = "weekday";
+      label.textContent = weekdayLabel.format(shiftDay(weekStart(first), i)).slice(0, 1);
+      nodes.push(label);
+    }
+    for (let i = 1; i <= count; i++) {
+      const date = new Date(year, index, i);
+      const key = dayKey(date), total = byDay.get(key)?.length ?? 0;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.day = key;
+      button.dataset.today = String(key === today);
+      button.disabled = !!editor && key < today;
+      button.setAttribute("aria-pressed", String(key === active));
+      button.setAttribute("aria-label", `${dayLabel.format(date)}, ${total} ${total === 1 ? "post" : "posts"}`);
+      if (i === 1) button.style.gridColumnStart = String((first.getDay() + 6) % 7 + 1);
+      if (total) {
+        const amount = document.createElement("small");
+        amount.textContent = String(total);
+        button.append(amount);
+      }
+      const number = document.createElement("strong");
+      number.textContent = String(i);
+      button.append(number);
+      button.onclick = () => {
+        selected = date;
+        week = weekStart(date);
+        render();
+        month.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({preventScroll: true});
+      };
+      nodes.push(button);
+    }
+    month.replaceChildren(...nodes);
+  }
+
   function render() {
-    element("week").textContent = weekLabel.formatRange(week, shiftDay(week, 6));
-    element<HTMLButtonElement>("prev").disabled = !!editor && dayKey(week) <= dayKey(weekStart(new Date()));
+    const heading = element<HTMLTimeElement>("week");
+    const previous = heading.dateTime;
+    heading.dateTime = dayKey(selected);
+    heading.textContent = dateLabel.format(selected);
+    heading.setAttribute("aria-label", weekLabel.formatRange(week, shiftDay(week, 6)));
+    if (previous && previous !== heading.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      heading.animate([{opacity: 0, transform: `translateY(${previous < heading.dateTime ? 6 : -6}px)`},
+        {opacity: 1, transform: "none"}], {duration: 240, easing: "ease-out"});
+    }
+    element("range").textContent = monthView ? monthLabel.format(selected) : editor ? "Schedule post" : "Publishing calendar";
+    toggle.textContent = monthView ? "Week" : "Month";
+    days.hidden = monthView;
+    month.hidden = !monthView;
+    more.textContent = monthView ? "Load more for this month" : "Load more for this week";
+    const now = new Date();
+    const period = monthView ? "month" : "week";
+    element("prev").setAttribute("aria-label", "Previous " + period);
+    element("next").setAttribute("aria-label", "Next " + period);
+    element<HTMLButtonElement>("prev").disabled = !!editor && (monthView
+      ? dayKey(selected).slice(0, 7) <= dayKey(now).slice(0, 7)
+      : dayKey(week) <= dayKey(weekStart(now)));
     const byDay = new Map<string, CalendarEntry[]>();
     for (const post of entries) {
       const time = entryTime(post);
@@ -94,15 +159,17 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     const today = dayKey(new Date());
     const active = dayKey(selected);
     element("schedule-day").textContent = dayLabel.format(selected);
+    if (monthView) renderMonth(byDay, active, today);
     cells.forEach(({button, weekday, number, amount}, index) => {
       const date = shiftDay(week, index);
       const key = dayKey(date);
       const count = byDay.get(key)?.length ?? 0;
       if (button.dataset.day !== key) {
         button.dataset.day = key;
-        weekday.textContent = weekdayLabel.format(date);
+        weekday.textContent = weekdayLabel.format(date).slice(0, 1);
         number.textContent = String(date.getDate());
       }
+      button.dataset.today = String(key === today);
       button.disabled = !!editor && key < today;
       button.setAttribute("aria-pressed", String(key === active));
       button.setAttribute("aria-label", `${dayLabel.format(date)}, ${count} ${count === 1 ? "post" : "posts"}`);
@@ -124,32 +191,35 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
 
   function renderPost(post: CalendarEntry) {
     const li = document.createElement("li");
-    li.className = "post";
-    const header = document.createElement("header");
+    li.className = "post agenda-post";
     const time = document.createElement("time");
     time.dateTime = entryTime(post)!;
     time.textContent = timeLabel.format(new Date(time.dateTime));
     const identity = document.createElement("span");
-    identity.className = "identity";
+    identity.className = "agenda-platform";
     identity.dataset.platform = post.content.platform;
     const icon = document.createElement("span");
     icon.className = "platform-icon";
     icon.setAttribute("aria-hidden", "true");
-    const destination = document.createElement("span");
+    const destination = document.createElement("small");
+    destination.className = "ellipsis";
     destination.textContent = Array.from(accounts.options).find(option => option.value === post.account_id)?.text ?? post.content.platform;
     const status = document.createElement("strong");
     status.className = "badge";
     status.dataset.status = post.status;
     status.textContent = post.status === "uncertain" ? "Delivery uncertain"
       : post.status.charAt(0).toUpperCase() + post.status.slice(1);
-    identity.append(icon, destination);
-    header.append(identity, status);
-    const title = document.createElement("p");
+    identity.append(icon);
+    const details = document.createElement("span");
+    details.className = "agenda-meta";
+    details.append(status, time);
+    const title = document.createElement("strong");
+    title.className = "ellipsis";
     title.textContent = post.content.title ?? post.content.text;
     const copy = document.createElement("div");
     copy.className = "copy";
-    copy.append(header, title);
-    li.append(time, copy);
+    copy.append(title, destination);
+    li.append(identity, copy, details);
     const url = post.external_url && URL.canParse(post.external_url) ? new URL(post.external_url) : null;
     if (post.status === "published" && url && url.protocol === "https:" && !url.username && !url.password) {
       const link = document.createElement("button");
@@ -175,7 +245,10 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
       const result = await app.callServerTool({
         name: "update_publication_calendar",
         arguments: {
-          ...weekRange(week), limit: 50, summary_only: true,
+          ...(monthView ? {
+            from: new Date(selected.getFullYear(), selected.getMonth(), 1).toISOString(),
+            until: new Date(selected.getFullYear(), selected.getMonth() + 1, 1).toISOString(),
+          } : weekRange(week)), limit: 50, summary_only: true,
           ...(accounts.value && { account_id: accounts.value }),
           ...(after && { after }),
         },
@@ -221,8 +294,27 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     else navigationTimer = window.setTimeout(() => void load(), 120);
   }
 
-  element("prev").onclick = () => navigate(shiftDay(selected, -7));
-  element("next").onclick = () => navigate(shiftDay(selected, 7));
+  function changePeriod(direction: number) {
+    let next = shiftDay(selected, direction * 7);
+    if (monthView) {
+      const year = selected.getFullYear(), index = selected.getMonth() + direction;
+      next = new Date(year, index, Math.min(selected.getDate(), new Date(year, index + 1, 0).getDate()));
+      if (editor && dayKey(next) < dayKey(new Date())) next = new Date();
+    }
+    navigate(next);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const grid = monthView ? month : days;
+      grid.getAnimations().forEach(animation => animation.cancel());
+      grid.animate([{opacity: .3, transform: `translateX(${direction * 12}px)`},
+        {opacity: 1, transform: "none"}], {duration: 210, easing: "cubic-bezier(.2,.7,.25,1)"});
+    }
+  }
+  toggle.onclick = () => {
+    monthView = !monthView;
+    navigate(selected, true);
+  };
+  element("prev").onclick = () => changePeriod(-1);
+  element("next").onclick = () => changePeriod(1);
   element("today").onclick = () => navigate(new Date());
   accounts.onchange = () => void load();
   element("refresh").onclick = () => void load();
@@ -247,7 +339,7 @@ export function mountPublicationCalendar(root: Document | ShadowRoot, app: Calen
     back.onclick = () => editor.close?.();
     element("destination").textContent = editor.name;
     element("network").parentElement!.dataset.platform = editor.platform;
-    element("excerpt").textContent = editor.text;
+    element("destination").title = editor.text;
     element("schedule-zone").textContent = zone;
     const time = element<HTMLInputElement>("publication-time");
     const confirm = element<HTMLButtonElement>("schedule-confirm");
